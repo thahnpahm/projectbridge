@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProjectBridge</title>
-<meta name="description" content="ProjectBridge prototype: short paid projects from SMEs for students, with a verified Experience Passport.">
+<meta name="description" content="ProjectBridge: short paid projects from SMEs for students, with a verified Experience Passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
@@ -168,6 +168,10 @@ td { padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; 
 dialog { border: 0; border-radius: 20px; padding: 0; width: min(460px, calc(100% - 32px)); box-shadow: 0 30px 80px rgba(19,32,58,.3); }
 dialog::backdrop { background: rgba(19,32,58,.45); }
 dialog .card { border: 0; }
+body.busy { cursor: progress; }
+body.busy::after { content: ""; position: fixed; top: 0; left: 0; width: 40%; height: 3px; z-index: 60; background: linear-gradient(90deg, var(--blue), var(--orange)); animation: load 1s linear infinite; }
+body.busy .btn { opacity: .6; pointer-events: none; }
+@keyframes load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 14px; transition: .25s; z-index: 50; max-width: calc(100% - 32px); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 16px 28px; }
@@ -186,6 +190,8 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
 const FEE = 0.12;               // phí nền tảng, trừ vào khoản trả cho sinh viên
 const MS = [0.3, 0.3, 0.4];     // tỷ lệ giải ngân 3 cột mốc
 const KEY = 'pb_db_v1', SKEY = 'pb_session', LKEY = 'pb_lang';
+// URL Web App của Google Apps Script (kết thúc bằng /exec). Để trống = chạy riêng trên trình duyệt (localStorage).
+const API = '';
 const LOGO = '<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 17 A12 12 0 0 1 15 5" fill="none" stroke="#2F7BF6" stroke-width="3.4" stroke-linecap="round"/><path d="M15 5 A12 12 0 0 1 27 17" fill="none" stroke="#F28C28" stroke-width="3.4" stroke-linecap="round"/><rect x="1" y="16" width="14" height="3.2" rx="1.6" fill="#2F7BF6"/><rect x="15" y="16" width="14" height="3.2" rx="1.6" fill="#F28C28"/></svg>';
 
 /* ================= i18n ================= */
@@ -236,7 +242,7 @@ const T = {
   applied: ['Đã ứng tuyển, chờ doanh nghiệp chọn.', 'Applied. Waiting for the business to choose.'], loginToApply: ['Đăng nhập bằng tài khoản sinh viên để ứng tuyển.', 'Log in with a student account to apply.'],
   select: ['Chọn & ký quỹ', 'Select & fund escrow'], viewPassport: ['Xem hộ chiếu', 'View passport'],
   fundTitle: ['Ký quỹ cho dự án', 'Fund the project escrow'], fundP: ['Tiền được giữ bởi đối tác thanh toán được cấp phép và chỉ giải ngân khi bạn nghiệm thu từng cột mốc.', 'Funds are held by a licensed payment partner and released only when you accept each milestone.'],
-  fundSim: ['Bản prototype: thanh toán là mô phỏng, không có giao dịch thật.', 'Prototype: payment is simulated, no real money moves.'],
+  fundSim: ['Thanh toán là mô phỏng, không có giao dịch thật.', 'Payment is simulated, no real money moves.'],
   payNow: ['Xác nhận ký quỹ', 'Confirm escrow'], cancel: ['Hủy', 'Cancel'], partner: ['Đối tác thanh toán', 'Payment partner'], partnerName: ['Ví đối tác được cấp phép (mô phỏng)', 'Licensed partner wallet (simulated)'],
   milestone: ['Cột mốc', 'Milestone'], ms_todo: ['Chưa nộp', 'Not submitted'], ms_submitted: ['Chờ nghiệm thu', 'Awaiting review'], ms_revise: ['Cần chỉnh sửa', 'Revision requested'], ms_approved: ['Đã nghiệm thu · đã giải ngân', 'Accepted · paid out'],
   link: ['Link sản phẩm (Google Drive, Canva…)', 'Deliverable link (Google Drive, Canva…)'], msgNote: ['Ghi chú cho doanh nghiệp', 'Note to the business'], submit: ['Nộp cột mốc', 'Submit milestone'],
@@ -261,7 +267,11 @@ const T = {
   t_escrow: ['Ký quỹ', 'Escrow'], t_payout: ['Thù lao cột mốc', 'Milestone payout'], t_fee: ['Phí nền tảng', 'Platform fee'], t_withdraw: ['Rút tiền', 'Withdrawal'],
   role: ['Vai trò', 'Role'], r_sme: ['Doanh nghiệp', 'Business'], r_student: ['Sinh viên', 'Student'], r_admin: ['Vận hành', 'Ops'],
   stats_p: ['Dự án', 'Projects'], stats_a: ['Đang thực hiện', 'In progress'], stats_s: ['Đã chi', 'Spent'], date: ['Ngày', 'Date'], amount: ['Số tiền', 'Amount'], type: ['Loại', 'Type'],
-  foot: ['ProjectBridge · prototype cho môn Kinh tế kinh doanh. Dữ liệu và thanh toán là mô phỏng, lưu trong trình duyệt của bạn.', 'ProjectBridge · prototype for a Business Economics course. Data and payments are simulated and stored in your browser.'],
+  foot: ['ProjectBridge · môn Kinh tế kinh doanh. Thanh toán là mô phỏng; dữ liệu lưu trong trình duyệt của bạn.', 'ProjectBridge · Business Economics course. Payments are simulated; data is stored in your browser.'],
+  footShared: ['ProjectBridge · môn Kinh tế kinh doanh. Thanh toán là mô phỏng; dữ liệu dùng chung qua Google Sheet, đừng dùng mật khẩu thật.', 'ProjectBridge · Business Economics course. Payments are simulated; data is shared via Google Sheets, do not use a real password.'],
+  netErr: ['Không kết nối được máy chủ. Thử lại sau giây lát.', 'Cannot reach the server. Please try again shortly.'],
+  busyRetry: ['Nhiều người đang thao tác cùng lúc. Bấm lại lần nữa.', 'Many people are editing at once. Please try again.'],
+  stale: ['Dữ liệu vừa thay đổi, đã tải lại.', 'Data changed, reloaded.'],
 };
 let lang = get(LKEY) === 'en' ? 'en' : 'vi';
 const t = k => (T[k] || [k, k])[lang === 'vi' ? 0 : 1];
@@ -277,7 +287,7 @@ const money = n => lang === 'vi' ? Math.round(n).toLocaleString('vi-VN') + 'đ' 
 const day = iso => new Date(iso).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB');
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
-const save = () => put(KEY, JSON.stringify(db));
+const save = () => API || put(KEY, JSON.stringify(db));
 const user = id => db.users.find(u => u.id === id);
 const proj = id => db.projects.find(p => p.id === id);
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
@@ -303,8 +313,38 @@ const TPL = {
 };
 
 /* ================= data ================= */
-let db = null;
-try { db = JSON.parse(get(KEY)); } catch {}
+let db = null, ver = 0, me = null, busyN = 0;
+function setDb(r) { db = r.db; ver = r.version; me = me && user(me.id) || null; }
+async function call(body) {
+  const res = body ? await fetch(API, { method: 'POST', body: JSON.stringify(body) }) : await fetch(API);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+async function pull() { setDb(await call()); }
+function busy(on) { busyN += on ? 1 : -1; document.body.classList.toggle('busy', busyN > 0); }
+// Mọi thay đổi dữ liệu đi qua commit(fn): fn sửa db, trả về false nếu không còn hợp lệ.
+// Online: gửi kèm version; nếu người khác vừa lưu trước, nhận dữ liệu mới rồi chạy lại fn (tối đa 3 lần).
+async function commit(fn) {
+  if (!API) { if (fn() === false) return false; save(); return true; }
+  busy(true);
+  try {
+    for (let i = 0; i < 3; i++) {
+      if (fn() === false) { await pull(); return false; }
+      const r = await call({ action: 'save', version: ver, db });
+      if (r.ok) { ver = r.version; return true; }
+      setDb(r);
+    }
+    toast(t('busyRetry')); return false;
+  } catch { toast(t('netErr')); await pull().catch(() => {}); return false; }
+  finally { busy(false); }
+}
+async function refresh() {
+  if (!API || document.hidden || busyN) return;
+  const v = ver;
+  try { await pull(); } catch { return; }
+  const a = document.activeElement;
+  if (ver !== v && !$('#dlg').open && !(a && a.closest && a.closest('#app form'))) render();
+}
 async function seed() {
   const U = (id, role, name, email, extra = {}) => ({ id, role, name, email, balance: 0, created: now(), ...extra });
   const users = [
@@ -317,7 +357,8 @@ async function seed() {
   for (const u of users) u.pw = await pwHash(u.email, 'demo123');
   const P = (id, smeId, cat, status, extra = {}) => ({ id, smeId, cat, status, ...TPL[cat], revisions: 2, revUsed: 0, escrow: 0, studentId: null, created: now(), milestones: MS.map(() => ({ status: 'todo', link: '', note: '' })), ...extra });
   const done = { status: 'approved', link: 'https://drive.google.com/', note: '' };
-  db = {
+  const tx = (userId, type, amount) => ({ id: uid(), userId, type, amount, projectId: 'p3', at: now() });
+  return {
     users,
     projects: [
       P('p1', 'lan', 'research', 'open'),
@@ -326,14 +367,18 @@ async function seed() {
       P('p4', 'lan', 'design', 'review'),
     ],
     apps: [{ id: 'a1', projectId: 'p3', studentId: 'linh', pitch: 'Em đã làm dashboard bán hàng bằng Power BI ở môn Hệ thống thông tin.', status: 'selected', created: now() }],
-    tx: [], notes: [],
+    tx: [tx('platform', 'fee', 180000), tx('linh', 'payout', 1320000), tx('an', 'escrow', 1500000)],
+    notes: [{ id: uid(), userId: 'ops', text: { vi: 'Shop mỹ phẩm Lan gửi brief “Thiết kế banner & poster” để duyệt.', en: 'Shop mỹ phẩm Lan submitted “Banner & poster design” for review.' }, at: now(), read: false }],
   };
-  addTx('an', 'escrow', 1500000, 'p3'); addTx('linh', 'payout', 1320000, 'p3'); addTx('platform', 'fee', 180000, 'p3');
-  notify('ops', { vi: 'Shop mỹ phẩm Lan gửi brief “Thiết kế banner & poster” để duyệt.', en: 'Shop mỹ phẩm Lan submitted “Banner & poster design” for review.' });
-  save();
 }
-if (!db || !db.users) await seed();
-let me = user(get(SKEY)) || null;
+if (API) {
+  try { await pull(); } catch { $('#app').innerHTML = `<div class="card empty">${t('netErr')}</div>`; return; }
+  if (!db.users.length) { const fresh = await seed(); await commit(() => { Object.assign(db, fresh); }); }
+} else {
+  try { db = JSON.parse(get(KEY)); } catch {}
+  if (!db || !db.users) { db = await seed(); save(); }
+}
+me = user(get(SKEY)) || null;
 
 /* ================= layout ================= */
 const home = () => !me ? '' : me.role === 'sme' ? 'sme' : me.role === 'student' ? 'browse' : 'admin';
@@ -354,7 +399,7 @@ function top(r) {
         <button class="btn btn-ghost sm" data-act="logout">${t('logout')}</button>`
       : `<a class="btn btn-ghost sm" href="#/login">${t('login')}</a><a class="btn btn-o sm" href="#/register">${t('register')}</a>`}
     </div>`;
-  $('#foot').textContent = t('foot');
+  $('#foot').textContent = t(API ? 'footShared' : 'foot');
   document.documentElement.lang = lang;
 }
 
@@ -634,7 +679,7 @@ V.admin = () => {
 V.notes = () => {
   const list = db.notes.filter(n => n.userId === me.id);
   const html = `<div class="page-head"><h1>${t('notes')}</h1></div><div class="card">${list.map(n => `<div class="row" style="padding:6px 0"><p style="${n.read ? 'color:var(--ink-2)' : 'font-weight:700'}">${L(n.text)}</p><span class="sub" style="white-space:nowrap">${day(n.at)}</span></div>`).join('<div class="hr"></div>') || `<p class="empty">${t('noNotes')}</p>`}</div>`;
-  list.forEach(n => n.read = true); save();
+  if (list.some(n => !n.read)) commit(() => { db.notes.forEach(n => { if (n.userId === me.id) n.read = true; }); });
   return html;
 };
 
@@ -651,7 +696,8 @@ function render() {
   top(r);
 }
 function go(r) { const h = '#/' + r; if (location.hash === h) render(); else location.hash = h; }
-window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); refresh(); });
+setInterval(refresh, 15000);
 
 /* ================= actions ================= */
 function login(u) { me = u; put(SKEY, u.id); toast(`${t('hello')}, ${u.name}!`); go(home()); }
@@ -666,10 +712,14 @@ const A = {
     document.querySelectorAll('.tpl').forEach(b => b.classList.toggle('sel', b === el));
     $('#split').innerHTML = split(tp.budget);
   },
-  approveBrief(d) {
-    const p = proj(d.id); p.status = 'open';
-    notify(p.smeId, { vi: `Brief “${loc(p.title)}” đã được duyệt và đăng công khai.`, en: `Your brief “${loc(p.title)}” was approved and is now live.` });
-    save(); toast(t('st_open')); go('admin');
+  async approveBrief(d) {
+    const ok = await commit(() => {
+      const p = proj(d.id);
+      if (!p || p.status !== 'review') return false;
+      p.status = 'open';
+      notify(p.smeId, { vi: `Brief “${loc(p.title)}” đã được duyệt và đăng công khai.`, en: `Your brief “${loc(p.title)}” was approved and is now live.` });
+    });
+    toast(ok ? t('st_open') : t('stale')); go('admin');
   },
   fund(d) {
     const p = proj(d.id), a = db.apps.find(x => x.id === d.a), u = user(a.studentId);
@@ -682,97 +732,158 @@ const A = {
     dlg.showModal();
   },
   close() { $('#dlg').close(); },
-  acceptMs(d) {
-    const p = proj(d.id), i = +d.i, m = p.milestones[i];
-    if (m.status !== 'submitted') return;
-    const gross = p.budget * MS[i], fee = Math.round(gross * FEE), net = gross - fee, stu = user(p.studentId);
-    m.status = 'approved'; p.escrow -= gross; stu.balance += net;
-    addTx(stu.id, 'payout', net, p.id); addTx('platform', 'fee', fee, p.id);
-    notify(stu.id, { vi: `+${money(net)}: cột mốc ${i + 1} của “${loc(p.title)}” đã được nghiệm thu.`, en: `+${money(net)}: milestone ${i + 1} of “${loc(p.title)}” was accepted.` });
-    if (p.milestones.every(x => x.status === 'approved')) p.status = 'done';
-    save(); toast(`${t('paidOut')} ${money(net)}`); render();
+  async acceptMs(d) {
+    let net = 0;
+    const ok = await commit(() => {
+      const p = proj(d.id), i = +d.i, m = p?.milestones[i];
+      if (!m || m.status !== 'submitted') return false;
+      const gross = p.budget * MS[i], fee = Math.round(gross * FEE), stu = user(p.studentId);
+      net = gross - fee;
+      m.status = 'approved'; p.escrow -= gross; stu.balance += net;
+      addTx(stu.id, 'payout', net, p.id); addTx('platform', 'fee', fee, p.id);
+      notify(stu.id, { vi: `+${money(net)}: cột mốc ${i + 1} của “${loc(p.title)}” đã được nghiệm thu.`, en: `+${money(net)}: milestone ${i + 1} of “${loc(p.title)}” was accepted.` });
+      if (p.milestones.every(x => x.status === 'approved')) p.status = 'done';
+    });
+    toast(ok ? `${t('paidOut')} ${money(net)}` : t('stale')); render();
   },
-  revise(d) {
-    const p = proj(d.id), m = p.milestones[+d.i];
-    if (p.revUsed >= p.revisions) return toast(t('noRevLeft'));
-    m.status = 'revise'; p.revUsed++;
-    notify(p.studentId, { vi: `Doanh nghiệp yêu cầu chỉnh sửa cột mốc ${+d.i + 1} của “${loc(p.title)}”.`, en: `The business requested a revision of milestone ${+d.i + 1} of “${loc(p.title)}”.` });
-    save(); render();
+  async revise(d) {
+    let full = false;
+    const ok = await commit(() => {
+      const p = proj(d.id), m = p?.milestones[+d.i];
+      if (!m || m.status !== 'submitted') return false;
+      if (p.revUsed >= p.revisions) { full = true; return false; }
+      m.status = 'revise'; p.revUsed++;
+      notify(p.studentId, { vi: `Doanh nghiệp yêu cầu chỉnh sửa cột mốc ${+d.i + 1} của “${loc(p.title)}”.`, en: `The business requested a revision of milestone ${+d.i + 1} of “${loc(p.title)}”.` });
+    });
+    if (!ok) toast(full ? t('noRevLeft') : t('stale')); render();
   },
-  withdraw() {
-    addTx(me.id, 'withdraw', -me.balance); me.balance = 0; save(); toast(t('withdrawn')); render();
+  async withdraw() {
+    const ok = await commit(() => {
+      const u = user(me.id);
+      if (!u.balance) return false;
+      addTx(u.id, 'withdraw', -u.balance); u.balance = 0;
+    });
+    if (ok) toast(t('withdrawn')); render();
   },
-  upgrade() { me.plan = 'growth'; save(); toast(t('upgraded')); render(); },
-  async reset() { if (!confirm(t('resetQ'))) return; await seed(); me = user('ops'); toast(t('resetDone')); render(); },
+  async upgrade() {
+    if (await commit(() => { user(me.id).plan = 'growth'; })) toast(t('upgraded'));
+    render();
+  },
+  async reset() {
+    if (!confirm(t('resetQ'))) return;
+    const fresh = await seed();
+    if (await commit(() => { Object.assign(db, fresh); })) toast(t('resetDone'));
+    me = user(me.id) || null; if (!me) put(SKEY, null);
+    render();
+  },
 };
 
 const F = {
   async login(v) {
-    const u = db.users.find(x => x.email.toLowerCase() === v.email.trim().toLowerCase());
-    if (!u || u.pw !== await pwHash(v.email, v.pw)) return $('#err').textContent = t('badLogin');
+    const email = v.email.trim().toLowerCase(), pw = await pwHash(email, v.pw);
+    if (API) {
+      busy(true);
+      const r = await call({ action: 'login', email, pw }).catch(() => null);
+      if (r?.ok) await pull().catch(() => {});
+      busy(false);
+      if (!r) return toast(t('netErr'));
+      if (!r.ok || !user(r.id)) return $('#err').textContent = t('badLogin');
+      return login(user(r.id));
+    }
+    const u = db.users.find(x => x.email.toLowerCase() === email);
+    if (!u || u.pw !== pw) return $('#err').textContent = t('badLogin');
     login(u);
   },
   async register(v) {
     const email = v.email.trim().toLowerCase();
-    if (db.users.some(u => u.email.toLowerCase() === email)) return $('#err').textContent = t('emailUsed');
     if (v.pw.length < 6) return $('#err').textContent = t('pwShort');
     const u = { id: uid(), role: v.role, name: v.name.trim(), email, pw: await pwHash(email, v.pw), balance: 0, created: now() };
     if (v.role === 'sme') Object.assign(u, { company: v.company.trim(), plan: v.plan });
     else Object.assign(u, { uni: v.uni.trim(), major: v.major.trim(), skills: v.skills });
-    db.users.push(u);
-    notify(u.id, { vi: 'Chào mừng bạn đến với ProjectBridge!', en: 'Welcome to ProjectBridge!' });
-    save(); login(u);
-  },
-  brief(v) {
-    const data = { title: v.title, cat: v.cat, scope: v.scope, deliverable: v.deliverable, criteria: v.criteria, days: +v.days, budget: +v.budget, revisions: +v.revisions, status: 'review', reviewNote: '' };
-    let p = v.id && proj(v.id);
-    if (p) Object.assign(p, data);
-    else { p = { id: uid(), smeId: me.id, ...data, revUsed: 0, escrow: 0, studentId: null, created: now(), milestones: MS.map(() => ({ status: 'todo', link: '', note: '' })) }; db.projects.unshift(p); }
-    admins().forEach(a => notify(a.id, { vi: `${me.company} gửi brief “${v.title}” để duyệt.`, en: `${me.company} submitted “${v.title}” for review.` }));
-    save(); toast(t('briefSent')); go('p/' + p.id);
-  },
-  returnBrief(v) {
-    const p = proj(v.id); p.status = 'returned'; p.reviewNote = v.note;
-    notify(p.smeId, { vi: `Brief “${loc(p.title)}” cần sửa: ${v.note}`, en: `Brief “${loc(p.title)}” needs changes: ${v.note}` });
-    save(); go('admin');
-  },
-  apply(v) {
-    const p = proj(v.id);
-    db.apps.push({ id: uid(), projectId: p.id, studentId: me.id, pitch: v.pitch, status: 'applied', created: now() });
-    notify(p.smeId, { vi: `${me.name} ứng tuyển “${loc(p.title)}”.`, en: `${me.name} applied to “${loc(p.title)}”.` });
-    save(); toast(t('applied')); render();
-  },
-  fund(v) {
-    const p = proj(v.id), a = db.apps.find(x => x.id === v.a);
-    db.apps.filter(x => x.projectId === p.id).forEach(x => {
-      x.status = x.id === a.id ? 'selected' : 'rejected';
-      if (x.id !== a.id) notify(x.studentId, { vi: `“${loc(p.title)}” đã chọn người khác. Cảm ơn bạn đã ứng tuyển.`, en: `“${loc(p.title)}” went to another student. Thanks for applying.` });
+    let dup = false;
+    const ok = await commit(() => {
+      if (db.users.some(x => x.email.toLowerCase() === email)) { dup = true; return false; }
+      db.users.push({ ...u });
+      notify(u.id, { vi: 'Chào mừng bạn đến với ProjectBridge!', en: 'Welcome to ProjectBridge!' });
     });
-    Object.assign(p, { status: 'active', studentId: a.studentId, escrow: p.budget });
-    addTx(me.id, 'escrow', p.budget, p.id);
-    notify(a.studentId, { vi: `Bạn được chọn cho “${loc(p.title)}”. Tiền đã ký quỹ, bắt đầu cột mốc 1.`, en: `You were selected for “${loc(p.title)}”. Funds are in escrow; start milestone 1.` });
-    save(); $('#dlg').close(); toast(t('st_active')); render();
+    if (dup) return $('#err').textContent = t('emailUsed');
+    if (ok) login(user(u.id));
   },
-  submitMs(v) {
-    const p = proj(v.id), m = p.milestones[+v.i];
-    Object.assign(m, { status: 'submitted', link: v.link, note: v.note });
-    notify(p.smeId, { vi: `${me.name} đã nộp cột mốc ${+v.i + 1} của “${loc(p.title)}”.`, en: `${me.name} submitted milestone ${+v.i + 1} of “${loc(p.title)}”.` });
-    save(); toast(t('ms_submitted')); render();
+  async brief(v) {
+    let id = v.id;
+    const ok = await commit(() => {
+      const data = { title: v.title, cat: v.cat, scope: v.scope, deliverable: v.deliverable, criteria: v.criteria, days: +v.days, budget: +v.budget, revisions: +v.revisions, status: 'review', reviewNote: '' };
+      const p = v.id && proj(v.id);
+      if (v.id && (!p || p.smeId !== me.id || !['review', 'returned'].includes(p.status))) return false;
+      if (p) Object.assign(p, data);
+      else db.projects.unshift({ id: id = uid(), smeId: me.id, ...data, revUsed: 0, escrow: 0, studentId: null, created: now(), milestones: MS.map(() => ({ status: 'todo', link: '', note: '' })) });
+      admins().forEach(a => notify(a.id, { vi: `${me.company} gửi brief “${v.title}” để duyệt.`, en: `${me.company} submitted “${v.title}” for review.` }));
+    });
+    if (!ok) return toast(t('stale'));
+    toast(t('briefSent')); go('p/' + id);
   },
-  rate(v) {
-    const p = proj(v.id); p.rating = +v.rating; p.review = v.review;
-    notify(p.studentId, { vi: `“${loc(p.title)}” đã được xác nhận và thêm vào Hộ chiếu Kinh nghiệm của bạn.`, en: `“${loc(p.title)}” was verified and added to your Experience Passport.` });
-    save(); render();
+  async returnBrief(v) {
+    const ok = await commit(() => {
+      const p = proj(v.id);
+      if (!p || p.status !== 'review') return false;
+      p.status = 'returned'; p.reviewNote = v.note;
+      notify(p.smeId, { vi: `Brief “${loc(p.title)}” cần sửa: ${v.note}`, en: `Brief “${loc(p.title)}” needs changes: ${v.note}` });
+    });
+    if (!ok) toast(t('stale')); go('admin');
   },
-  invite(v) {
-    const p = proj(v.pid);
-    notify(v.sid, { vi: `${me.company} mời bạn ứng tuyển “${loc(p.title)}”.`, en: `${me.company} invited you to apply to “${loc(p.title)}”.` });
-    save(); toast(t('invited'));
+  async apply(v) {
+    const ok = await commit(() => {
+      const p = proj(v.id);
+      if (!p || p.status !== 'open' || db.apps.some(a => a.projectId === p.id && a.studentId === me.id)) return false;
+      db.apps.push({ id: uid(), projectId: p.id, studentId: me.id, pitch: v.pitch, status: 'applied', created: now() });
+      notify(p.smeId, { vi: `${me.name} ứng tuyển “${loc(p.title)}”.`, en: `${me.name} applied to “${loc(p.title)}”.` });
+    });
+    toast(ok ? t('applied') : t('stale')); render();
+  },
+  async fund(v) {
+    const ok = await commit(() => {
+      const p = proj(v.id), a = db.apps.find(x => x.id === v.a);
+      if (!p || !a || p.status !== 'open') return false;
+      db.apps.filter(x => x.projectId === p.id).forEach(x => {
+        x.status = x.id === a.id ? 'selected' : 'rejected';
+        if (x.id !== a.id) notify(x.studentId, { vi: `“${loc(p.title)}” đã chọn người khác. Cảm ơn bạn đã ứng tuyển.`, en: `“${loc(p.title)}” went to another student. Thanks for applying.` });
+      });
+      Object.assign(p, { status: 'active', studentId: a.studentId, escrow: p.budget });
+      addTx(me.id, 'escrow', p.budget, p.id);
+      notify(a.studentId, { vi: `Bạn được chọn cho “${loc(p.title)}”. Tiền đã ký quỹ, bắt đầu cột mốc 1.`, en: `You were selected for “${loc(p.title)}”. Funds are in escrow; start milestone 1.` });
+    });
+    $('#dlg').close(); toast(ok ? t('st_active') : t('stale')); render();
+  },
+  async submitMs(v) {
+    const ok = await commit(() => {
+      const p = proj(v.id), m = p?.milestones[+v.i];
+      if (!m || p.studentId !== me.id || !['todo', 'revise'].includes(m.status)) return false;
+      Object.assign(m, { status: 'submitted', link: v.link, note: v.note });
+      notify(p.smeId, { vi: `${me.name} đã nộp cột mốc ${+v.i + 1} của “${loc(p.title)}”.`, en: `${me.name} submitted milestone ${+v.i + 1} of “${loc(p.title)}”.` });
+    });
+    toast(ok ? t('ms_submitted') : t('stale')); render();
+  },
+  async rate(v) {
+    const ok = await commit(() => {
+      const p = proj(v.id);
+      if (!p || p.status !== 'done' || p.rating) return false;
+      p.rating = +v.rating; p.review = v.review;
+      notify(p.studentId, { vi: `“${loc(p.title)}” đã được xác nhận và thêm vào Hộ chiếu Kinh nghiệm của bạn.`, en: `“${loc(p.title)}” was verified and added to your Experience Passport.` });
+    });
+    if (!ok) toast(t('stale')); render();
+  },
+  async invite(v) {
+    const ok = await commit(() => {
+      const p = proj(v.pid);
+      if (!p) return false;
+      notify(v.sid, { vi: `${me.company} mời bạn ứng tuyển “${loc(p.title)}”.`, en: `${me.company} invited you to apply to “${loc(p.title)}”.` });
+    });
+    if (ok) toast(t('invited'));
   },
 };
 
-document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) A[el.dataset.act]?.(el.dataset, el); });
-document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); F[f.dataset.form]?.(Object.fromEntries(new FormData(f)), f); });
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !busyN) A[el.dataset.act]?.(el.dataset, el); });
+document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); if (!busyN) F[f.dataset.form]?.(Object.fromEntries(new FormData(f)), f); });
 document.addEventListener('input', e => { if (e.target.name === 'budget' && $('#split')) $('#split').innerHTML = split(+e.target.value || 0); });
 render();
 })();
