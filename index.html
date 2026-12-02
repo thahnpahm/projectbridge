@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectBridge</title>
+<meta name="description" content="ProjectBridge prototype: short paid projects from SMEs for students, with a verified Experience Passport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #13203A; --ink-2: #4A5672; --muted: #7A869E; --line: #E3E7EF;
+  --bg: #F4F6FA; --card: #FFFFFF; --blue: #2F7BF6; --blue-d: #1F5FCC; --blue-soft: #E9F1FF;
+  --orange: #F28C28; --orange-d: #D9761A; --orange-soft: #FEF1E4; --green: #23A866; --green-soft: #E6F6EE; --red: #D8342C; --red-soft: #FDECEB;
+  --font: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; --r: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+a { color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+
+.topbar { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; text-decoration: none; flex: none; }
+.logo b { color: var(--orange); }
+.nav { display: flex; gap: 4px; margin-left: 8px; }
+.nav a { text-decoration: none; padding: 8px 12px; border-radius: 10px; color: var(--ink-2); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.nav a.on { background: var(--bg); color: var(--ink); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; flex: none; text-transform: uppercase; }
+.av-o { background: var(--orange); } .av-b { background: var(--blue); } .av-k { background: var(--ink); }
+.bell { position: relative; text-decoration: none; padding: 6px 8px; border-radius: 10px; }
+.bell i { position: absolute; top: 0; right: 0; background: var(--red); color: #fff; font-style: normal; font-size: 11px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; }
+@media (max-width: 820px) {
+  .topbar-in { flex-wrap: wrap; padding-block: 10px; }
+  .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .hide-sm { display: none; }
+}
+
+.page { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; display: grid; gap: 20px; }
+.narrow { max-width: 460px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.page-head h1 { font-size: 28px; font-weight: 800; }
+.sub { color: var(--muted); font-size: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; min-width: 0; display: grid; gap: 14px; align-content: start; }
+.card h3 { font-size: 18px; }
+.grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 820px) { .grid2, .three { grid-template-columns: 1fr; } .four { grid-template-columns: repeat(2, 1fr); } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 15px; text-decoration: none; transition: background .15s, transform .1s; }
+.btn:active { transform: scale(0.98); }
+.btn.sm { padding: 7px 12px; font-size: 13.5px; border-radius: 10px; }
+.btn-o { background: var(--orange); color: #fff; } .btn-o:hover { background: var(--orange-d); }
+.btn-b { background: var(--blue); color: #fff; } .btn-b:hover { background: var(--blue-d); }
+.btn-g { background: var(--green); color: #fff; }
+.btn-ghost { background: var(--bg); color: var(--ink-2); }
+.btn-line { background: var(--card); color: var(--ink-2); border: 1.5px solid var(--line); }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.p-green { background: var(--green-soft); color: var(--green); } .p-blue { background: var(--blue-soft); color: var(--blue-d); }
+.p-orange { background: var(--orange-soft); color: var(--orange-d); } .p-grey { background: var(--bg); color: var(--muted); } .p-red { background: var(--red-soft); color: var(--red); }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.row span { color: var(--muted); } .row b { text-align: right; }
+.hr { border-top: 1px solid var(--line); }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; }
+.note-box { background: var(--orange-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); }
+.note-box.blue { background: var(--blue-soft); } .note-box.red { background: var(--red-soft); }
+
+form { display: grid; gap: 14px; }
+.form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .form2 { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.field input, .field select, .field textarea { width: 100%; min-height: 46px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--card); }
+.field textarea { min-height: 84px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--orange); outline: none; }
+.err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1em; }
+.tabs { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; }
+.tabs a { flex: 1; text-align: center; padding: 9px; border-radius: 9px; text-decoration: none; font-weight: 700; color: var(--muted); }
+.tabs a.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(19,32,58,.1); }
+
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; padding-block: 12px; }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+.hero h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: var(--orange); }
+.hero p { color: var(--ink-2); font-size: 17px; max-width: 52ch; }
+.flow { display: grid; gap: 10px; }
+.flow-step { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.flow-step i { font-style: normal; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: var(--blue-soft); color: var(--blue-d); flex: none; }
+.flow-step:nth-child(n+3) i { background: var(--orange-soft); color: var(--orange-d); }
+.flow-step b { display: block; } .flow-step small { color: var(--muted); font-size: 13px; }
+.price b.big { font-size: 28px; font-weight: 800; }
+.price ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; display: grid; gap: 4px; }
+.price.hl { border: 2px solid var(--orange); }
+.demo-acc { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.demo-acc button { text-align: left; background: var(--bg); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; }
+.demo-acc button:hover { background: var(--blue-soft); }
+.demo-acc small { display: block; color: var(--muted); font-size: 12.5px; }
+
+.tpl { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 4px; min-width: 0; }
+.tpl b { font-size: 14.5px; } .tpl small { color: var(--muted); font-size: 12.5px; }
+.tpl:hover, .tpl.sel { border-color: var(--orange); background: var(--orange-soft); }
+
+.list { display: grid; gap: 12px; }
+.proj { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; text-decoration: none; }
+.proj:hover { border-color: var(--blue); }
+@media (max-width: 600px) { .proj { grid-template-columns: 1fr; } }
+.proj h3 { font-size: 17px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 13.5px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters a { padding: 7px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+.filters a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.stat b { display: block; font-size: 21px; white-space: nowrap; font-weight: 800; line-height: 1.2; }
+.stat small { color: var(--muted); font-weight: 600; }
+
+.steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.steps span { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+.steps span.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.ms { display: grid; gap: 10px; }
+.ms-item { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--bg); }
+.ms-item.done { background: var(--green-soft); }
+.ms-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ms-item b { font-size: 15px; } .ms-item small { color: var(--muted); font-size: 13px; }
+.ms-item form { gap: 8px; }
+.bar { height: 10px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--orange)); border-radius: 99px; }
+.person { display: flex; gap: 12px; align-items: center; }
+.person b { display: block; } .person small { color: var(--muted); }
+.app-item { display: grid; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 8px; }
+td { padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.tbl { overflow-x: auto; }
+
+.passport { background: #FBFAF6; border: 1px solid #E6E2D6; border-radius: 20px; overflow: hidden; position: relative; }
+.pp-head { background: var(--ink); color: #fff; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pp-head h2 { font-size: 15px; letter-spacing: .08em; font-weight: 800; }
+.pp-body { padding: 22px; display: grid; gap: 18px; }
+.pp-who { display: flex; gap: 16px; align-items: center; padding-right: 150px; }
+.pp-who .avatar { width: 64px; height: 64px; font-size: 26px; }
+.pp-who h3 { font-size: 24px; font-weight: 800; }
+.pp-entry { border-top: 1px solid #E6E2D6; padding-top: 16px; display: grid; gap: 8px; }
+.pp-entry h3 { font-size: 18px; }
+.stars { color: var(--orange); letter-spacing: 2px; }
+.stamp { position: absolute; right: 26px; top: 84px; width: 130px; height: 130px; border-radius: 50%; border: 5px solid var(--red); color: var(--red); display: grid; place-items: center; text-align: center; transform: rotate(-14deg); animation: hit .45s cubic-bezier(.2,1.6,.4,1); }
+.stamp::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 2px solid var(--red); }
+.stamp b { font-size: 15px; font-weight: 800; line-height: 1.15; display: block; }
+.stamp small { font-size: 10.5px; font-weight: 700; }
+@keyframes hit { 0% { transform: rotate(-14deg) scale(1.9); opacity: .2; } 100% { transform: rotate(-14deg) scale(1); opacity: 1; } }
+@media (max-width: 600px) { .stamp { position: static; margin: 0 0 18px 22px; width: 110px; height: 110px; } .pp-who { padding-right: 0; } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
+
+dialog { border: 0; border-radius: 20px; padding: 0; width: min(460px, calc(100% - 32px)); box-shadow: 0 30px 80px rgba(19,32,58,.3); }
+dialog::backdrop { background: rgba(19,32,58,.45); }
+dialog .card { border: 0; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 14px; transition: .25s; z-index: 50; max-width: calc(100% - 32px); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 16px 28px; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in" id="top"></div></header>
+<main id="app" class="page"></main>
+<footer id="foot"></footer>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(async () => {
+/* ================= config ================= */
+const FEE = 0.12;               // phí nền tảng, trừ vào khoản trả cho sinh viên
+const MS = [0.3, 0.3, 0.4];     // tỷ lệ giải ngân 3 cột mốc
+const KEY = 'pb_db_v1', SKEY = 'pb_session', LKEY = 'pb_lang';
+const LOGO = '<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 17 A12 12 0 0 1 15 5" fill="none" stroke="#2F7BF6" stroke-width="3.4" stroke-linecap="round"/><path d="M15 5 A12 12 0 0 1 27 17" fill="none" stroke="#F28C28" stroke-width="3.4" stroke-linecap="round"/><rect x="1" y="16" width="14" height="3.2" rx="1.6" fill="#2F7BF6"/><rect x="15" y="16" width="14" height="3.2" rx="1.6" fill="#F28C28"/></svg>';
+
+/* ================= i18n ================= */
+const T = {
+  home: ['Trang chủ', 'Home'], browse: ['Dự án đang mở', 'Open projects'], myProjects: ['Dự án của tôi', 'My projects'],
+  newProject: ['Đăng dự án', 'Post a project'], talent: ['Tìm tài năng', 'Talent Discovery'], myWork: ['Việc của tôi', 'My work'],
+  passport: ['Hộ chiếu kinh nghiệm', 'Experience Passport'], ops: ['Bảng vận hành', 'Operations'], login: ['Đăng nhập', 'Log in'],
+  register: ['Đăng ký', 'Sign up'], logout: ['Đăng xuất', 'Log out'], notes: ['Thông báo', 'Notifications'],
+  heroTag: ['Dự án ngắn 1–3 tuần, có thù lao', 'Paid projects of 1–3 weeks'],
+  heroH: ['Kinh nghiệm đầu tiên, <em>được xác nhận</em> bằng việc thật.', 'First experience, <em>verified</em> by real work.'],
+  heroP: ['Doanh nghiệp nhỏ giao việc ngắn, rõ phạm vi. Sinh viên làm, nhận thù lao theo cột mốc, và mỗi dự án xong được ghi vào Hộ chiếu Kinh nghiệm.', 'Small businesses post short, well-scoped projects. Students deliver, get paid by milestone, and every finished project goes into their Experience Passport.'],
+  imSme: ['Tôi là doanh nghiệp', 'I run a business'], imStu: ['Tôi là sinh viên', 'I am a student'],
+  f1: ['Brief chuẩn', 'Standard brief'], f1s: ['Chọn mẫu; đội vận hành duyệt phạm vi, hạn và tiêu chí nghiệm thu', 'Pick a template; our ops team checks scope, deadline and acceptance criteria'],
+  f2: ['Chọn người', 'Pick a student'], f2s: ['Sinh viên ứng tuyển miễn phí', 'Students apply for free'],
+  f3: ['Ký quỹ', 'Escrow'], f3s: ['Tiền giữ qua đối tác thanh toán được cấp phép', 'Funds held by a licensed payment partner'],
+  f4: ['Nghiệm thu theo cột mốc', 'Milestone acceptance'], f4s: ['Duyệt cột mốc nào, giải ngân cột mốc đó', 'Each approved milestone is paid out'],
+  f5: ['Ghi nhận kinh nghiệm', 'Verified record'], f5s: ['Vào Hộ chiếu, kèm nhận xét của doanh nghiệp', 'Added to the Passport with the client’s review'],
+  forSme: ['Cho doanh nghiệp nhỏ', 'For small businesses'], forSmeP: ['Việc nhỏ được làm xong mà không cần tuyển toàn thời gian hay thuê agency.', 'Get small jobs done without a full-time hire or an agency.'],
+  forStu: ['Cho sinh viên', 'For students'], forStuP: ['Có thu nhập, có việc thật và có bằng chứng năng lực thay cho lời tự nhận trong CV.', 'Earn money, do real work and get proof of skill instead of CV claims.'],
+  forUni: ['Cho nhà trường', 'For universities'], forUniP: ['Thêm một kênh thực hành có trả thù lao cho sinh viên.', 'An extra channel of paid practice for students.'],
+  pricing: ['Bảng giá cho doanh nghiệp', 'Pricing for businesses'], perMonth: ['/tháng', '/month'], free: ['Miễn phí', 'Free'],
+  feeNote: ['Phí nền tảng 12% trừ vào khoản thanh toán cho sinh viên. Sinh viên đăng ký và ứng tuyển miễn phí.', 'A 12% platform fee is deducted from each student payout. Students sign up and apply for free.'],
+  plStarter: ['Đăng dự án · thư viện brief · ký quỹ · đánh giá', 'Post projects · brief library · escrow · ratings'],
+  plGrowth: ['Thêm: Tìm tài năng trong Hộ chiếu đã xác thực (giai đoạn 2) · mời đích danh', 'Plus: search verified Passports (phase 2) · direct invitations'],
+  plBusiness: ['Thêm: đội vận hành hỗ trợ viết brief · nhiều tài khoản · xuất hóa đơn', 'Plus: brief-writing support · multiple seats · invoices'],
+  demoTitle: ['Tài khoản demo', 'Demo accounts'], demoP: ['Mật khẩu chung: demo123. Bấm một tài khoản để đăng nhập nhanh.', 'Shared password: demo123. Click an account to log in.'],
+  email: ['Email', 'Email'], password: ['Mật khẩu', 'Password'], name: ['Họ tên', 'Full name'], company: ['Tên doanh nghiệp', 'Business name'],
+  plan: ['Gói', 'Plan'], uni: ['Trường', 'University'], major: ['Ngành', 'Major'], skills: ['Kỹ năng (cách nhau bằng dấu phẩy)', 'Skills (comma-separated)'],
+  noAcc: ['Chưa có tài khoản?', 'No account yet?'], haveAcc: ['Đã có tài khoản?', 'Already have an account?'],
+  badLogin: ['Sai email hoặc mật khẩu.', 'Wrong email or password.'], emailUsed: ['Email này đã được đăng ký.', 'This email is already registered.'],
+  pwShort: ['Mật khẩu cần ít nhất 6 ký tự.', 'Password needs at least 6 characters.'],
+  asSme: ['Doanh nghiệp', 'Business'], asStu: ['Sinh viên', 'Student'], createAcc: ['Tạo tài khoản', 'Create account'],
+  hello: ['Xin chào', 'Hello'],
+  st_review: ['Chờ duyệt brief', 'Brief in review'], st_returned: ['Cần sửa brief', 'Needs changes'], st_open: ['Đang tuyển', 'Hiring'],
+  st_active: ['Đang thực hiện', 'In progress'], st_done: ['Hoàn thành', 'Completed'],
+  s1: ['Duyệt brief', 'Brief review'], s2: ['Tuyển', 'Hiring'], s3: ['Ký quỹ', 'Escrow'], s4: ['Cột mốc', 'Milestones'], s5: ['Xác nhận', 'Verified'],
+  c_all: ['Tất cả', 'All'], c_content: ['Nội dung', 'Content'], c_research: ['Nghiên cứu thị trường', 'Market research'], c_data: ['Dữ liệu', 'Data'], c_design: ['Thiết kế', 'Design'],
+  days: ['ngày', 'days'], budget: ['Ngân sách', 'Budget'], youGet: ['Sinh viên nhận', 'Student receives'], fee: ['Phí nền tảng 12%', 'Platform fee 12%'],
+  scope: ['Phạm vi công việc', 'Scope of work'], deliverable: ['Sản phẩm bàn giao', 'Deliverable'], criteria: ['Tiêu chí nghiệm thu', 'Acceptance criteria'],
+  duration: ['Thời hạn (ngày)', 'Duration (days)'], revisions: ['Số lần chỉnh sửa', 'Revisions'], category: ['Lĩnh vực', 'Category'], title: ['Tên dự án', 'Project title'],
+  pickTpl: ['Chọn một mẫu, hệ thống điền sẵn phạm vi và tiêu chí nghiệm thu. Bạn sửa lại cho đúng việc của mình.', 'Pick a template to prefill scope and criteria, then adjust it to your job.'],
+  submitBrief: ['Gửi brief để duyệt', 'Submit brief for review'], summary: ['Tóm tắt', 'Summary'],
+  msPlan: ['Giải ngân 3 cột mốc: 30% · 30% · 40%', 'Paid in 3 milestones: 30% · 30% · 40%'],
+  bizHelp: ['Gói Business: đội vận hành sẽ liên hệ để hỗ trợ viết lại brief.', 'Business plan: our ops team will help you rewrite the brief.'],
+  briefSent: ['Đã gửi brief. Đội vận hành sẽ duyệt trước khi dự án được đăng.', 'Brief submitted. Our ops team reviews it before it goes live.'],
+  noProjects: ['Chưa có dự án nào.', 'No projects yet.'], applicants: ['Ứng viên', 'Applicants'], noApplicants: ['Chưa có ứng viên.', 'No applicants yet.'],
+  apply: ['Ứng tuyển miễn phí', 'Apply for free'], pitch: ['Vì sao bạn phù hợp? (2–3 câu)', 'Why are you a good fit? (2–3 sentences)'],
+  applied: ['Đã ứng tuyển, chờ doanh nghiệp chọn.', 'Applied. Waiting for the business to choose.'], loginToApply: ['Đăng nhập bằng tài khoản sinh viên để ứng tuyển.', 'Log in with a student account to apply.'],
+  select: ['Chọn & ký quỹ', 'Select & fund escrow'], viewPassport: ['Xem hộ chiếu', 'View passport'],
+  fundTitle: ['Ký quỹ cho dự án', 'Fund the project escrow'], fundP: ['Tiền được giữ bởi đối tác thanh toán được cấp phép và chỉ giải ngân khi bạn nghiệm thu từng cột mốc.', 'Funds are held by a licensed payment partner and released only when you accept each milestone.'],
+  fundSim: ['Bản prototype: thanh toán là mô phỏng, không có giao dịch thật.', 'Prototype: payment is simulated, no real money moves.'],
+  payNow: ['Xác nhận ký quỹ', 'Confirm escrow'], cancel: ['Hủy', 'Cancel'], partner: ['Đối tác thanh toán', 'Payment partner'], partnerName: ['Ví đối tác được cấp phép (mô phỏng)', 'Licensed partner wallet (simulated)'],
+  milestone: ['Cột mốc', 'Milestone'], ms_todo: ['Chưa nộp', 'Not submitted'], ms_submitted: ['Chờ nghiệm thu', 'Awaiting review'], ms_revise: ['Cần chỉnh sửa', 'Revision requested'], ms_approved: ['Đã nghiệm thu · đã giải ngân', 'Accepted · paid out'],
+  link: ['Link sản phẩm (Google Drive, Canva…)', 'Deliverable link (Google Drive, Canva…)'], msgNote: ['Ghi chú cho doanh nghiệp', 'Note to the business'], submit: ['Nộp cột mốc', 'Submit milestone'],
+  accept: ['Nghiệm thu & giải ngân', 'Accept & pay out'], askRevise: ['Yêu cầu chỉnh sửa', 'Request revision'], revLeft: ['còn', 'left'], noRevLeft: ['Đã hết lượt chỉnh sửa.', 'No revisions left.'],
+  escrowHeld: ['Đang ký quỹ', 'Held in escrow'], paidOut: ['Đã giải ngân', 'Paid out'], worker: ['Người làm', 'Assigned student'],
+  rateTitle: ['Xác nhận & đánh giá', 'Verify & rate'], rating: ['Điểm (1–5)', 'Rating (1–5)'], review: ['Nhận xét (hiện trong Hộ chiếu của sinh viên)', 'Review (shown in the student’s Passport)'], sendRating: ['Xác nhận kinh nghiệm', 'Verify experience'],
+  waitReview: ['Brief đang chờ đội vận hành duyệt.', 'The brief is waiting for ops review.'], returnedMsg: ['Đội vận hành đề nghị sửa brief:', 'Ops asked for changes:'], editBrief: ['Sửa brief', 'Edit brief'],
+  approveBrief: ['Duyệt & đăng', 'Approve & publish'], returnBrief: ['Trả lại để sửa', 'Return for changes'], returnNote: ['Góp ý cho doanh nghiệp', 'Feedback to the business'],
+  wallet: ['Ví thù lao', 'Earnings wallet'], withdraw: ['Rút về ngân hàng', 'Withdraw to bank'], withdrawn: ['Đã gửi yêu cầu rút tiền (mô phỏng).', 'Withdrawal requested (simulated).'],
+  myApps: ['Đơn ứng tuyển', 'My applications'], myActive: ['Dự án đang làm', 'Active projects'], txs: ['Giao dịch', 'Transactions'],
+  a_applied: ['Đang chờ', 'Pending'], a_selected: ['Được chọn', 'Selected'], a_rejected: ['Không được chọn', 'Not selected'],
+  verified: ['dự án đã xác nhận', 'verified projects'], ppTitle: ['HỘ CHIẾU KINH NGHIỆM XÁC THỰC', 'VERIFIED EXPERIENCE PASSPORT'],
+  stamp1: ['ĐÃ XÁC<br>NHẬN', 'VERI-<br>FIED'], stamp2: ['bởi doanh nghiệp', 'by employers'], ppEmpty: ['Chưa có dự án nào được xác nhận. Hoàn thành dự án đầu tiên để có dấu xác nhận.', 'No verified projects yet. Finish your first project to earn the stamp.'],
+  client: ['Khách hàng', 'Client'], findOpen: ['Tìm dự án', 'Find a project'],
+  tdLocked: ['Tìm tài năng có trong gói Growth và Business.', 'Talent Discovery is included in the Growth and Business plans.'], upgrade: ['Nâng cấp lên Growth (mô phỏng)', 'Upgrade to Growth (simulated)'], upgraded: ['Đã chuyển sang gói Growth.', 'Switched to the Growth plan.'],
+  tdP: ['Sinh viên có ít nhất một dự án đã được doanh nghiệp xác nhận.', 'Students with at least one employer-verified project.'], phase2: ['Xem trước giai đoạn 2', 'Phase 2 preview'],
+  invite: ['Mời ứng tuyển', 'Invite to apply'], invited: ['Đã gửi lời mời.', 'Invitation sent.'], needOpen: ['Bạn cần một dự án đang tuyển để mời.', 'You need an open project to invite.'], avg: ['điểm TB', 'avg'],
+  k_users: ['Người dùng', 'Users'], k_gmv: ['GMV (đã ký quỹ)', 'GMV (funded)'], k_rev: ['Doanh thu phí 12%', 'Fee revenue (12%)'], k_escrow: ['Đang giữ ký quỹ', 'Held in escrow'], k_queue: ['Brief chờ duyệt', 'Briefs to review'],
+  queue: ['Hàng chờ duyệt brief', 'Brief review queue'], queueEmpty: ['Không có brief nào chờ duyệt.', 'Nothing to review.'], allProjects: ['Tất cả dự án', 'All projects'], users: ['Người dùng', 'Users'],
+  reset: ['Khôi phục dữ liệu demo', 'Reset demo data'], resetQ: ['Xóa mọi thay đổi và nạp lại dữ liệu demo?', 'Discard all changes and reload the demo data?'], resetDone: ['Đã nạp lại dữ liệu demo.', 'Demo data restored.'],
+  noNotes: ['Chưa có thông báo.', 'No notifications.'], notFound: ['Không tìm thấy trang này.', 'Page not found.'],
+  t_escrow: ['Ký quỹ', 'Escrow'], t_payout: ['Thù lao cột mốc', 'Milestone payout'], t_fee: ['Phí nền tảng', 'Platform fee'], t_withdraw: ['Rút tiền', 'Withdrawal'],
+  role: ['Vai trò', 'Role'], r_sme: ['Doanh nghiệp', 'Business'], r_student: ['Sinh viên', 'Student'], r_admin: ['Vận hành', 'Ops'],
+  stats_p: ['Dự án', 'Projects'], stats_a: ['Đang thực hiện', 'In progress'], stats_s: ['Đã chi', 'Spent'], date: ['Ngày', 'Date'], amount: ['Số tiền', 'Amount'], type: ['Loại', 'Type'],
+  foot: ['ProjectBridge · prototype cho môn Kinh tế kinh doanh. Dữ liệu và thanh toán là mô phỏng, lưu trong trình duyệt của bạn.', 'ProjectBridge · prototype for a Business Economics course. Data and payments are simulated and stored in your browser.'],
+};
+let lang = get(LKEY) === 'en' ? 'en' : 'vi';
+const t = k => (T[k] || [k, k])[lang === 'vi' ? 0 : 1];
+const loc = v => v && typeof v === 'object' ? (v[lang] ?? v.vi) : (v ?? '');
+
+/* ================= helpers ================= */
+function get(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function put(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const L = v => esc(loc(v));
+const money = n => lang === 'vi' ? Math.round(n).toLocaleString('vi-VN') + 'đ' : 'VND ' + Math.round(n).toLocaleString('en-US');
+const day = iso => new Date(iso).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB');
+const uid = () => Math.random().toString(36).slice(2, 10);
+const now = () => new Date().toISOString();
+const save = () => put(KEY, JSON.stringify(db));
+const user = id => db.users.find(u => u.id === id);
+const proj = id => db.projects.find(p => p.id === id);
+const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+async function hash(s) {
+  if (crypto.subtle) return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; // ponytail: fallback when not on https/localhost
+}
+const pwHash = (email, pw) => hash(email.trim().toLowerCase() + '|' + pw);
+let tt;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2800); }
+function notify(userId, text) { db.notes.unshift({ id: uid(), userId, text, at: now(), read: false }); }
+function addTx(userId, type, amount, projectId) { db.tx.unshift({ id: uid(), userId, type, amount, projectId, at: now() }); }
+const admins = () => db.users.filter(u => u.role === 'admin');
+
+/* ================= templates & milestones ================= */
+const MSN = [{ vi: 'Khung & kế hoạch', en: 'Outline & plan' }, { vi: 'Bản nháp', en: 'Draft' }, { vi: 'Bản hoàn chỉnh', en: 'Final delivery' }];
+const CATS = ['content', 'research', 'data', 'design'];
+const TPL = {
+  content: { title: { vi: 'Nội dung mạng xã hội (8 bài)', en: 'Social media content (8 posts)' }, scope: { vi: '8 bài đăng Facebook/Instagram kèm lịch đăng 2 tuần, đúng giọng thương hiệu.', en: '8 Facebook/Instagram posts with a 2-week posting calendar, in the brand voice.' }, deliverable: { vi: 'File nội dung + lịch đăng', en: 'Content file + posting calendar' }, criteria: { vi: 'Đủ 8 bài, đúng giọng thương hiệu, không lỗi chính tả.', en: '8 posts, on brand voice, no typos.' }, budget: 1600000, days: 14 },
+  research: { title: { vi: 'Phân tích 5 đối thủ', en: 'Analyse 5 competitors' }, scope: { vi: 'So sánh 5 đối thủ về giá, kênh bán và nội dung.', en: 'Compare 5 competitors on price, sales channels and content.' }, deliverable: { vi: 'Báo cáo + bảng so sánh', en: 'Report + comparison table' }, criteria: { vi: 'Đủ 5 đối thủ, mỗi số liệu có nguồn.', en: 'All 5 competitors covered, every figure sourced.' }, budget: 1800000, days: 10 },
+  data: { title: { vi: 'Phân tích dữ liệu bán hàng', en: 'Sales data analysis' }, scope: { vi: 'Làm sạch dữ liệu bán hàng 6 tháng và dựng biểu đồ theo sản phẩm, kênh.', en: 'Clean 6 months of sales data and chart it by product and channel.' }, deliverable: { vi: 'File Excel sạch + dashboard', en: 'Clean Excel file + dashboard' }, criteria: { vi: 'Không trùng, không thiếu dòng; biểu đồ đọc được.', en: 'No duplicates or missing rows; readable charts.' }, budget: 1500000, days: 7 },
+  design: { title: { vi: 'Thiết kế banner & poster', en: 'Banner & poster design' }, scope: { vi: '3 banner sàn TMĐT và 1 poster tại quầy.', en: '3 marketplace banners and 1 in-store poster.' }, deliverable: { vi: 'File thiết kế gốc + PNG', en: 'Source files + PNG' }, criteria: { vi: 'Đúng kích thước sàn, đúng nhận diện thương hiệu.', en: 'Correct marketplace sizes, on brand.' }, budget: 1200000, days: 7 },
+};
+
+/* ================= data ================= */
+let db = null;
+try { db = JSON.parse(get(KEY)); } catch {}
+async function seed() {
+  const U = (id, role, name, email, extra = {}) => ({ id, role, name, email, balance: 0, created: now(), ...extra });
+  const users = [
+    U('ops', 'admin', 'Ops ProjectBridge', 'ops@pb.demo'),
+    U('lan', 'sme', 'Chị Lan', 'lan@pb.demo', { company: 'Shop mỹ phẩm Lan', plan: 'starter' }),
+    U('an', 'sme', 'Anh An', 'an@pb.demo', { company: 'Cà phê Bình Minh', plan: 'growth' }),
+    U('minh', 'student', 'Minh', 'minh@pb.demo', { uni: 'Đại học Ngoại thương', major: 'Marketing', skills: 'Nghiên cứu thị trường, Excel, Canva' }),
+    U('linh', 'student', 'Linh', 'linh@pb.demo', { uni: 'Đại học Kinh tế Quốc dân', major: 'Hệ thống thông tin', skills: 'Excel, Power BI, SQL', balance: 1320000 }),
+  ];
+  for (const u of users) u.pw = await pwHash(u.email, 'demo123');
+  const P = (id, smeId, cat, status, extra = {}) => ({ id, smeId, cat, status, ...TPL[cat], revisions: 2, revUsed: 0, escrow: 0, studentId: null, created: now(), milestones: MS.map(() => ({ status: 'todo', link: '', note: '' })), ...extra });
+  const done = { status: 'approved', link: 'https://drive.google.com/', note: '' };
+  db = {
+    users,
+    projects: [
+      P('p1', 'lan', 'research', 'open'),
+      P('p2', 'an', 'content', 'open', { title: { vi: '8 bài đăng cho menu mùa Tết', en: '8 posts for the Tet menu' } }),
+      P('p3', 'an', 'data', 'done', { studentId: 'linh', milestones: [done, done, done], rating: 5, review: { vi: 'Dữ liệu sạch, dashboard dễ hiểu, nộp trước hạn.', en: 'Clean data, clear dashboard, delivered early.' } }),
+      P('p4', 'lan', 'design', 'review'),
+    ],
+    apps: [{ id: 'a1', projectId: 'p3', studentId: 'linh', pitch: 'Em đã làm dashboard bán hàng bằng Power BI ở môn Hệ thống thông tin.', status: 'selected', created: now() }],
+    tx: [], notes: [],
+  };
+  addTx('an', 'escrow', 1500000, 'p3'); addTx('linh', 'payout', 1320000, 'p3'); addTx('platform', 'fee', 180000, 'p3');
+  notify('ops', { vi: 'Shop mỹ phẩm Lan gửi brief “Thiết kế banner & poster” để duyệt.', en: 'Shop mỹ phẩm Lan submitted “Banner & poster design” for review.' });
+  save();
+}
+if (!db || !db.users) await seed();
+let me = user(get(SKEY)) || null;
+
+/* ================= layout ================= */
+const home = () => !me ? '' : me.role === 'sme' ? 'sme' : me.role === 'student' ? 'browse' : 'admin';
+const pill = st => `<span class="pill ${{ review: 'p-orange', returned: 'p-red', open: 'p-green', active: 'p-blue', done: 'p-grey' }[st]}">${t('st_' + st)}</span>`;
+const avatar = u => `<div class="avatar ${u.role === 'sme' ? 'av-o' : u.role === 'student' ? 'av-b' : 'av-k'}">${esc((u.name || '?')[0])}</div>`;
+function top(r) {
+  const nav = !me ? [['', t('home')], ['browse', t('browse')]]
+    : me.role === 'sme' ? [['sme', t('myProjects')], ['new', t('newProject')], ['talent', t('talent')], ['browse', t('browse')]]
+    : me.role === 'student' ? [['browse', t('browse')], ['mine', t('myWork')], ['passport', t('passport')]]
+    : [['admin', t('ops')], ['browse', t('browse')]];
+  const unread = me ? db.notes.filter(n => n.userId === me.id && !n.read).length : 0;
+  $('#top').innerHTML = `<a class="logo" href="#/">${LOGO}Project<b>Bridge</b></a>
+    <nav class="nav">${nav.map(([h, l]) => `<a href="#/${h}" class="${r === h ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <div class="who">
+      <button class="btn btn-ghost sm" data-act="lang" aria-label="Language">${lang === 'vi' ? 'EN' : 'VI'}</button>
+      ${me ? `<a class="bell" href="#/notes" aria-label="${t('notes')}">🔔${unread ? `<i>${unread}</i>` : ''}</a>
+        <span class="hide-sm">${esc(me.role === 'sme' ? me.company : me.name)}</span>${avatar(me)}
+        <button class="btn btn-ghost sm" data-act="logout">${t('logout')}</button>`
+      : `<a class="btn btn-ghost sm" href="#/login">${t('login')}</a><a class="btn btn-o sm" href="#/register">${t('register')}</a>`}
+    </div>`;
+  $('#foot').textContent = t('foot');
+  document.documentElement.lang = lang;
+}
+
+/* ================= pages ================= */
+const V = {};
+
+V[''] = () => `
+  <div class="hero">
+    <div style="display:grid;gap:18px">
+      <span class="pill p-orange" style="justify-self:start">${t('heroTag')}</span>
+      <h1>${t('heroH')}</h1>
+      <p>${t('heroP')}</p>
+      <div class="btns"><a class="btn btn-o" href="#/register/sme">${t('imSme')}</a><a class="btn btn-b" href="#/register/student">${t('imStu')}</a></div>
+    </div>
+    <div class="flow">${[1, 2, 3, 4, 5].map(i => `<div class="flow-step"><i>${i}</i><div><b>${t('f' + i)}</b><small>${t('f' + i + 's')}</small></div></div>`).join('')}</div>
+  </div>
+  <div class="three">${['Sme', 'Stu', 'Uni'].map(k => `<div class="card"><h3>${t('for' + k)}</h3><p class="sub" style="font-size:14.5px;color:var(--ink-2)">${t('for' + k + 'P')}</p></div>`).join('')}</div>
+  <h2 style="font-size:22px">${t('pricing')}</h2>
+  <div class="three">
+    ${[['Starter', 0, 'plStarter'], ['Growth', 199000, 'plGrowth'], ['Business', 599000, 'plBusiness']].map(([n, p, k], i) => `
+      <div class="card price ${i === 1 ? 'hl' : ''}"><div class="label">${n}</div>
+      <div><b class="big num">${p ? money(p) : t('free')}</b>${p ? `<span class="sub">${t('perMonth')}</span>` : ''}</div>
+      <ul>${t(k).split(' · ').map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}
+  </div>
+  <p class="note-box blue">${t('feeNote')}</p>
+  ${demoCard()}`;
+
+function demoCard() {
+  return `<div class="card"><h3>${t('demoTitle')}</h3><p class="sub">${t('demoP')}</p>
+    <div class="demo-acc">${db.users.filter(u => u.email.endsWith('@pb.demo')).map(u => `
+      <button data-act="demo" data-email="${esc(u.email)}">${avatar(u)}<span><b>${esc(u.role === 'sme' ? u.company : u.name)}</b><small>${t('r_' + u.role)} · ${esc(u.email)}</small></span></button>`).join('')}</div></div>`;
+}
+
+V.login = () => `<div class="narrow" style="margin:0 auto;width:100%;display:grid;gap:20px">
+  <div class="card"><h1 style="font-size:26px">${t('login')}</h1>
+    <form data-form="login">
+      <div class="field"><label for="le">${t('email')}</label><input id="le" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="lp">${t('password')}</label><input id="lp" name="pw" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="err"></p>
+      <button class="btn btn-o">${t('login')}</button>
+    </form>
+    <p class="sub">${t('noAcc')} <a href="#/register">${t('register')}</a></p>
+  </div>${demoCard()}</div>`;
+
+V.register = (role = 'student') => {
+  role = role === 'sme' ? 'sme' : 'student';
+  return `<div class="narrow" style="margin:0 auto;width:100%">
+  <div class="card"><h1 style="font-size:26px">${t('register')}</h1>
+    <div class="tabs"><a href="#/register/student" class="${role === 'student' ? 'on' : ''}">${t('asStu')}</a><a href="#/register/sme" class="${role === 'sme' ? 'on' : ''}">${t('asSme')}</a></div>
+    <form data-form="register">
+      <input type="hidden" name="role" value="${role}">
+      <div class="field"><label for="rn">${t('name')}</label><input id="rn" name="name" required autocomplete="name"></div>
+      ${role === 'sme' ? `
+        <div class="field"><label for="rc">${t('company')}</label><input id="rc" name="company" required autocomplete="organization"></div>
+        <div class="field"><label for="rpl">${t('plan')}</label><select id="rpl" name="plan"><option value="starter">Starter · ${t('free')}</option><option value="growth">Growth · ${money(199000)}${t('perMonth')}</option><option value="business">Business · ${money(599000)}${t('perMonth')}</option></select></div>`
+      : `
+        <div class="field"><label for="ru">${t('uni')}</label><input id="ru" name="uni" required></div>
+        <div class="field"><label for="rm">${t('major')}</label><input id="rm" name="major" required></div>
+        <div class="field"><label for="rs">${t('skills')}</label><input id="rs" name="skills" placeholder="Excel, Canva"></div>`}
+      <div class="field"><label for="re">${t('email')}</label><input id="re" name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="rp">${t('password')}</label><input id="rp" name="pw" type="password" minlength="6" required autocomplete="new-password"></div>
+      <p class="err" id="err"></p>
+      <button class="btn btn-o">${t('createAcc')}</button>
+    </form>
+    <p class="sub">${t('haveAcc')} <a href="#/login">${t('login')}</a></p>
+  </div></div>`;
+};
+
+function projCard(p, extra = '') {
+  const s = user(p.smeId);
+  return `<a class="card proj" href="#/p/${p.id}"><div style="display:grid;gap:6px">
+    <h3>${L(p.title)}</h3>
+    <div class="meta"><span>${esc(s?.company)}</span><span>${p.days} ${t('days')}</span><span class="num">${money(p.budget)}</span></div>
+    <div class="tags"><span class="pill p-blue">${t('c_' + p.cat)}</span>${extra}</div></div>${pill(p.status)}</a>`;
+}
+
+V.browse = (cat = 'all') => {
+  const list = db.projects.filter(p => p.status === 'open' && (cat === 'all' || p.cat === cat));
+  return `<div class="page-head"><div><h1>${t('browse')}</h1><div class="sub">${t('f2s')} · ${t('feeNote').split('.')[0]}.</div></div></div>
+    <div class="filters">${['all', ...CATS].map(c => `<a href="#/browse/${c}" class="${c === cat ? 'on' : ''}">${t('c_' + c)}</a>`).join('')}</div>
+    <div class="list">${list.map(p => {
+      const a = me && db.apps.find(x => x.projectId === p.id && x.studentId === me.id);
+      return projCard(p, `<span class="pill p-green">${t('youGet')}: ${money(p.budget * (1 - FEE))}</span>${a ? `<span class="pill p-orange">${t('a_' + a.status)}</span>` : ''}`);
+    }).join('') || `<div class="card empty">${t('noProjects')}</div>`}</div>`;
+};
+
+V.sme = () => {
+  const mine = db.projects.filter(p => p.smeId === me.id);
+  const spent = db.tx.filter(x => x.userId === me.id && x.type === 'escrow').reduce((a, x) => a + x.amount, 0);
+  return `<div class="page-head"><div><h1>${t('myProjects')}</h1><div class="sub">${esc(me.company)} · ${t('plan')} <b style="text-transform:capitalize">${esc(me.plan)}</b></div></div><a class="btn btn-o" href="#/new">${t('newProject')}</a></div>
+    <div class="stats"><div class="stat"><b>${mine.length}</b><small>${t('stats_p')}</small></div><div class="stat"><b>${mine.filter(p => p.status === 'active').length}</b><small>${t('stats_a')}</small></div><div class="stat"><b class="num">${money(spent)}</b><small>${t('stats_s')}</small></div></div>
+    <div class="list">${mine.map(p => projCard(p, p.status === 'open' ? `<span class="pill p-orange">${t('applicants')}: ${db.apps.filter(a => a.projectId === p.id).length}</span>` : '')).join('') || `<div class="card empty">${t('noProjects')}</div>`}</div>`;
+};
+
+V.new = id => {
+  const p = id && proj(id);
+  if (p && p.smeId !== me.id) return `<div class="card empty">${t('notFound')}</div>`;
+  const f = k => p ? L(p[k]) : '';
+  return `<div class="page-head"><div><h1>${p ? t('editBrief') : t('newProject')}</h1><div class="sub">${t('pickTpl')}</div></div></div>
+    <div class="four">${CATS.map(c => `<button class="tpl" data-act="tpl" data-k="${c}"><b>${L(TPL[c].title)}</b><small>${t('c_' + c)} · ${money(TPL[c].budget)}</small></button>`).join('')}</div>
+    <div class="grid2">
+      <form class="card" data-form="brief" id="brief">
+        <input type="hidden" name="id" value="${p ? p.id : ''}">
+        <div class="form2">
+          <div class="field full"><label for="bt">${t('title')}</label><input id="bt" name="title" required value="${f('title')}"></div>
+          <div class="field"><label for="bc">${t('category')}</label><select id="bc" name="cat">${CATS.map(c => `<option value="${c}" ${p?.cat === c ? 'selected' : ''}>${t('c_' + c)}</option>`).join('')}</select></div>
+          <div class="field"><label for="bv">${t('revisions')}</label><select id="bv" name="revisions">${[1, 2, 3].map(n => `<option ${(p?.revisions ?? 2) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="field full"><label for="bs">${t('scope')}</label><textarea id="bs" name="scope" required>${f('scope')}</textarea></div>
+          <div class="field"><label for="bd">${t('deliverable')}</label><input id="bd" name="deliverable" required value="${f('deliverable')}"></div>
+          <div class="field"><label for="bn">${t('duration')}</label><input id="bn" name="days" type="number" min="3" max="21" required value="${p?.days ?? ''}"></div>
+          <div class="field full"><label for="bk">${t('criteria')}</label><textarea id="bk" name="criteria" required>${f('criteria')}</textarea></div>
+          <div class="field full"><label for="bb">${t('budget')} (VND)</label><input id="bb" name="budget" type="number" min="500000" step="50000" required value="${p?.budget ?? ''}"></div>
+        </div>
+        <button class="btn btn-o">${t('submitBrief')}</button>
+      </form>
+      <div class="card"><div class="label">${t('summary')}</div><div id="split">${split(p?.budget || 0)}</div>
+        <p class="note-box">${t('msPlan')}</p>${me.plan === 'business' ? `<p class="note-box blue">${t('bizHelp')}</p>` : ''}</div>
+    </div>`;
+};
+function split(b) {
+  return `<div style="display:grid;gap:10px"><div class="row"><span>${t('budget')}</span><b class="num">${money(b)}</b></div>
+    <div class="row"><span>${t('fee')}</span><b class="num">${money(b * FEE)}</b></div>
+    <div class="row"><span>${t('youGet')}</span><b class="num">${money(b * (1 - FEE))}</b></div>
+    <div class="hr"></div>${MS.map((m, i) => `<div class="row"><span>${t('milestone')} ${i + 1} · ${L(MSN[i])} (${m * 100}%)</span><b class="num">${money(b * m)}</b></div>`).join('')}</div>`;
+}
+
+V.p = id => {
+  const p = proj(id);
+  if (!p) return `<div class="card empty">${t('notFound')}</div>`;
+  const s = user(p.smeId), stu = user(p.studentId);
+  const owner = me?.id === p.smeId, worker = me?.id === p.studentId, ops = me?.role === 'admin';
+  if (['review', 'returned'].includes(p.status) && !owner && !ops) return `<div class="card empty">${t('notFound')}</div>`;
+  const step = { review: 1, returned: 1, open: 2, active: 4, done: p.rating ? 5 : 4 }[p.status];
+  const paid = p.milestones.filter(m => m.status === 'approved').length;
+  return `<div class="page-head"><div><div class="label">${esc(s.company)} · ${p.days} ${t('days')} · <span class="num">${money(p.budget)}</span></div><h1>${L(p.title)}</h1></div>${pill(p.status)}</div>
+    <div class="steps">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= step ? 'on' : ''}">${i}. ${t('s' + i)}</span>`).join('')}</div>
+    <div class="grid2">
+      <div style="display:grid;gap:20px">
+        <div class="card"><div class="label">Brief</div>
+          <div class="row"><span>${t('scope')}</span><b>${L(p.scope)}</b></div>
+          <div class="row"><span>${t('deliverable')}</span><b>${L(p.deliverable)}</b></div>
+          <div class="row"><span>${t('criteria')}</span><b>${L(p.criteria)}</b></div>
+          <div class="row"><span>${t('revisions')}</span><b>${p.revisions}</b></div>
+          <div class="row"><span>${t('category')}</span><b>${t('c_' + p.cat)}</b></div>
+        </div>
+        ${['active', 'done'].includes(p.status) ? `<div class="card"><div class="ms-top"><h3>${t('s4')}</h3><span class="sub">${paid}/3</span></div>
+          <div class="bar"><i style="width:${paid / 3 * 100}%"></i></div>
+          <div class="ms">${p.milestones.map((m, i) => msItem(p, m, i, owner, worker)).join('')}</div></div>` : ''}
+      </div>
+      <div style="display:grid;gap:20px">${side(p, s, stu, owner, worker, ops)}</div>
+    </div>`;
+};
+
+function msItem(p, m, i, owner, worker) {
+  const cur = p.milestones.findIndex(x => x.status !== 'approved') === i;
+  const gross = p.budget * MS[i];
+  let act = '';
+  if (p.status === 'active' && worker && cur && ['todo', 'revise'].includes(m.status)) act = `
+    <form data-form="submitMs"><input type="hidden" name="id" value="${p.id}"><input type="hidden" name="i" value="${i}">
+      <div class="field"><label for="ml${i}">${t('link')}</label><input id="ml${i}" name="link" type="url" required placeholder="https://"></div>
+      <div class="field"><label for="mn${i}">${t('msgNote')}</label><input id="mn${i}" name="note"></div>
+      <button class="btn btn-b sm" style="justify-self:start">${t('submit')}</button></form>`;
+  if (p.status === 'active' && owner && m.status === 'submitted') act = `<div class="btns">
+    <button class="btn btn-ghost sm" data-act="revise" data-id="${p.id}" data-i="${i}">${t('askRevise')} (${t('revLeft')} ${p.revisions - p.revUsed})</button>
+    <button class="btn btn-o sm" data-act="acceptMs" data-id="${p.id}" data-i="${i}">${t('accept')}</button></div>`;
+  return `<div class="ms-item ${m.status === 'approved' ? 'done' : ''}">
+    <div class="ms-top"><b>${t('milestone')} ${i + 1} · ${L(MSN[i])}</b><span class="pill ${{ todo: 'p-grey', submitted: 'p-orange', revise: 'p-red', approved: 'p-green' }[m.status]}">${t('ms_' + m.status)}</span></div>
+    <small class="num">${money(gross)} · ${t('youGet')} ${money(gross * (1 - FEE))}</small>
+    ${m.link ? `<small><a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.link)}</a>${m.note ? ' · ' + esc(loc(m.note)) : ''}</small>` : ''}
+    ${act}</div>`;
+}
+
+function side(p, s, stu, owner, worker, ops) {
+  const out = [];
+  const apps = db.apps.filter(a => a.projectId === p.id);
+  if (ops && p.status === 'review') out.push(`<div class="card"><h3>${t('queue')}</h3>
+    <button class="btn btn-g" data-act="approveBrief" data-id="${p.id}">${t('approveBrief')}</button>
+    <form data-form="returnBrief"><input type="hidden" name="id" value="${p.id}"><div class="field"><label for="rb">${t('returnNote')}</label><textarea id="rb" name="note" required></textarea></div><button class="btn btn-line">${t('returnBrief')}</button></form></div>`);
+  if (owner && p.status === 'review') out.push(`<p class="note-box">${t('waitReview')}</p>`);
+  if (owner && p.status === 'returned') out.push(`<div class="note-box red"><b>${t('returnedMsg')}</b> ${esc(p.reviewNote)}</div><a class="btn btn-o" href="#/new/${p.id}">${t('editBrief')}</a>`);
+  if (p.status === 'open' && !owner) {
+    const mine = me && apps.find(a => a.studentId === me.id);
+    if (me?.role === 'student') out.push(mine ? `<p class="note-box blue">${t('applied')}</p>` : `<form class="card" data-form="apply"><h3>${t('apply')}</h3>
+      <input type="hidden" name="id" value="${p.id}"><div class="row"><span>${t('youGet')}</span><b class="num">${money(p.budget * (1 - FEE))}</b></div>
+      <div class="field"><label for="ap">${t('pitch')}</label><textarea id="ap" name="pitch" required></textarea></div><button class="btn btn-b">${t('apply')}</button></form>`);
+    else if (!me) out.push(`<div class="card"><p>${t('loginToApply')}</p><a class="btn btn-b" href="#/login">${t('login')}</a></div>`);
+  }
+  if ((owner || ops) && p.status === 'open') out.push(`<div class="card"><h3>${t('applicants')} (${apps.length})</h3>${apps.map(a => {
+    const u = user(a.studentId), n = verifiedOf(u.id).length;
+    return `<div class="app-item"><div class="person">${avatar(u)}<div><b>${esc(u.name)}</b><small>${esc(u.uni)} · ${esc(u.major)} · ${n} ${t('verified')}</small></div></div>
+      <p style="font-size:14px">“${esc(loc(a.pitch))}”</p><div class="btns"><a class="btn btn-ghost sm" href="#/u/${u.id}">${t('viewPassport')}</a>${owner ? `<button class="btn btn-o sm" data-act="fund" data-id="${p.id}" data-a="${a.id}">${t('select')}</button>` : ''}</div></div>`;
+  }).join('') || `<p class="sub">${t('noApplicants')}</p>`}</div>`);
+  if (stu) out.push(`<div class="card"><div class="label">${t('worker')}</div><div class="person">${avatar(stu)}<div><b>${esc(stu.name)}</b><small>${esc(stu.uni)}</small></div></div>
+    <div class="row"><span>${t('escrowHeld')}</span><b class="num">${money(p.escrow)}</b></div>
+    <div class="row"><span>${t('paidOut')}</span><b class="num">${money(p.budget - p.escrow)}</b></div>
+    <div class="row"><span>${t('partner')}</span><b>${t('partnerName')}</b></div><a class="btn btn-ghost sm" href="#/u/${stu.id}">${t('viewPassport')}</a></div>`);
+  if (owner && p.status === 'done' && !p.rating) out.push(`<form class="card" data-form="rate"><h3>${t('rateTitle')}</h3><input type="hidden" name="id" value="${p.id}">
+    <div class="field"><label for="rr">${t('rating')}</label><select id="rr" name="rating">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${stars(n)}</option>`).join('')}</select></div>
+    <div class="field"><label for="rv">${t('review')}</label><textarea id="rv" name="review" required></textarea></div><button class="btn btn-o">${t('sendRating')}</button></form>`);
+  if (p.rating) out.push(`<div class="card"><div class="label">${t('s5')}</div><div class="stars">${stars(p.rating)}</div><p>“${L(p.review)}”</p></div>`);
+  out.push(`<div class="card"><div class="label">${t('client')}</div><div class="person">${avatar(s)}<div><b>${esc(s.company)}</b><small>${esc(s.name)}</small></div></div>${split(p.budget)}</div>`);
+  return out.join('');
+}
+
+const verifiedOf = sid => db.projects.filter(p => p.studentId === sid && p.status === 'done' && p.rating);
+
+V.mine = () => {
+  const apps = db.apps.filter(a => a.studentId === me.id);
+  const active = db.projects.filter(p => p.studentId === me.id && p.status === 'active');
+  const txs = db.tx.filter(x => x.userId === me.id);
+  return `<div class="page-head"><div><h1>${t('myWork')}</h1><div class="sub">${esc(me.uni)} · ${esc(me.major)}</div></div><a class="btn btn-b" href="#/browse">${t('findOpen')}</a></div>
+    <div class="grid2"><div style="display:grid;gap:20px">
+      <div class="card"><h3>${t('myActive')}</h3><div class="list">${active.map(p => projCard(p)).join('') || `<p class="sub">${t('noProjects')}</p>`}</div></div>
+      <div class="card"><h3>${t('myApps')}</h3>${apps.map(a => { const p = proj(a.projectId); return `<div class="row"><a href="#/p/${p.id}">${L(p.title)}</a><span class="pill ${{ applied: 'p-orange', selected: 'p-green', rejected: 'p-grey' }[a.status]}">${t('a_' + a.status)}</span></div>`; }).join('') || `<p class="sub">${t('noProjects')}</p>`}</div>
+    </div><div style="display:grid;gap:20px">
+      <div class="card"><div class="label">${t('wallet')}</div><b style="font-size:30px" class="num">${money(me.balance)}</b>
+        <button class="btn btn-g" data-act="withdraw" ${me.balance ? '' : 'disabled style="opacity:.5"'}>${t('withdraw')}</button></div>
+      <div class="card"><h3>${t('txs')}</h3>${txTable(txs)}</div>
+    </div></div>`;
+};
+function txTable(txs) {
+  if (!txs.length) return `<p class="sub">—</p>`;
+  return `<div class="tbl"><table><tr><th>${t('date')}</th><th>${t('type')}</th><th style="text-align:right">${t('amount')}</th></tr>${txs.map(x => `<tr><td>${day(x.at)}</td><td>${t('t_' + x.type)}${x.projectId ? ` · <a href="#/p/${x.projectId}">${L(proj(x.projectId)?.title)}</a>` : ''}</td><td class="num" style="text-align:right">${money(x.amount)}</td></tr>`).join('')}</table></div>`;
+}
+
+V.passport = () => V.u(me.id);
+V.u = id => {
+  const u = user(id);
+  if (!u || u.role !== 'student') return `<div class="card empty">${t('notFound')}</div>`;
+  const list = verifiedOf(id);
+  const avg = list.length ? (list.reduce((a, p) => a + p.rating, 0) / list.length).toFixed(1) : '–';
+  return `<div class="passport" style="max-width:860px;width:100%;margin:0 auto">
+    <div class="pp-head"><h2>${t('ppTitle')}</h2><span class="logo" style="font-size:16px;color:#fff">${LOGO}Project<b>Bridge</b></span></div>
+    ${list.length ? `<div class="stamp"><span><b>${t('stamp1')}</b><small>${t('stamp2')}</small></span></div>` : ''}
+    <div class="pp-body">
+      <div class="pp-who">${avatar(u)}<div><h3>${esc(u.name)}</h3><div class="sub">${esc(u.uni)} · ${esc(u.major)}</div><div class="sub">${list.length} ${t('verified')} · ${avg} ${t('avg')}</div></div></div>
+      <div class="tags">${(u.skills || '').split(',').map(x => x.trim()).filter(Boolean).map(x => `<span class="pill p-blue">${esc(x)}</span>`).join('')}</div>
+      ${list.map(p => `<div class="pp-entry"><div class="label">${esc(user(p.smeId).company)} · ${p.days} ${t('days')} · ${t('c_' + p.cat)}</div>
+        <h3>${L(p.title)}</h3><p class="sub">${t('deliverable')}: ${L(p.deliverable)}</p>
+        <div><span class="stars">${stars(p.rating)}</span> “${L(p.review)}”</div></div>`).join('') || `<p class="empty">${t('ppEmpty')}</p>`}
+    </div></div>`;
+};
+
+V.talent = () => {
+  if (me.plan === 'starter') return `<div class="page-head"><h1>${t('talent')}</h1><span class="pill p-orange">${t('phase2')}</span></div>
+    <div class="card"><p>${t('tdLocked')}</p><button class="btn btn-o" data-act="upgrade" style="justify-self:start">${t('upgrade')}</button></div>`;
+  const open = db.projects.filter(p => p.smeId === me.id && p.status === 'open');
+  const studs = db.users.filter(u => u.role === 'student' && verifiedOf(u.id).length);
+  return `<div class="page-head"><div><h1>${t('talent')}</h1><div class="sub">${t('tdP')}</div></div><span class="pill p-orange">${t('phase2')}</span></div>
+    <div class="list">${studs.map(u => { const v = verifiedOf(u.id); return `<div class="card">
+      <div class="person">${avatar(u)}<div><b>${esc(u.name)}</b><small>${esc(u.uni)} · ${v.length} ${t('verified')} · ${(v.reduce((a, p) => a + p.rating, 0) / v.length).toFixed(1)} ★</small></div></div>
+      <div class="tags">${(u.skills || '').split(',').filter(x => x.trim()).map(x => `<span class="pill p-blue">${esc(x.trim())}</span>`).join('')}</div>
+      <div class="btns"><a class="btn btn-ghost sm" href="#/u/${u.id}">${t('viewPassport')}</a>
+      ${open.length ? `<form data-form="invite" style="display:flex;gap:8px;flex-wrap:wrap"><input type="hidden" name="sid" value="${u.id}"><select name="pid" aria-label="${t('myProjects')}" style="border:1.5px solid var(--line);border-radius:10px;padding:6px 10px">${open.map(p => `<option value="${p.id}">${L(p.title)}</option>`).join('')}</select><button class="btn btn-o sm">${t('invite')}</button></form>` : `<span class="sub">${t('needOpen')}</span>`}</div></div>`; }).join('') || `<div class="card empty">—</div>`}</div>`;
+};
+
+V.admin = () => {
+  const P = db.projects, fee = db.tx.filter(x => x.type === 'fee').reduce((a, x) => a + x.amount, 0);
+  const gmv = db.tx.filter(x => x.type === 'escrow').reduce((a, x) => a + x.amount, 0);
+  const queue = P.filter(p => p.status === 'review');
+  return `<div class="page-head"><div><h1>${t('ops')}</h1><div class="sub">${lang === 'vi' ? 'Hoạt động chính: duyệt brief · sàng lọc · theo dõi bàn giao · xác minh' : 'Key activities: brief review · screening · delivery monitoring · verification'}</div></div><button class="btn btn-line sm" data-act="reset">${t('reset')}</button></div>
+    <div class="stats">
+      <div class="stat"><b>${db.users.filter(u => u.role === 'sme').length} / ${db.users.filter(u => u.role === 'student').length}</b><small>${t('k_users')} (${t('r_sme')} / ${t('r_student')})</small></div>
+      <div class="stat"><b class="num">${money(gmv)}</b><small>${t('k_gmv')}</small></div>
+      <div class="stat"><b class="num">${money(fee)}</b><small>${t('k_rev')}</small></div>
+      <div class="stat"><b class="num">${money(P.reduce((a, p) => a + p.escrow, 0))}</b><small>${t('k_escrow')}</small></div>
+      <div class="stat"><b>${queue.length}</b><small>${t('k_queue')}</small></div>
+    </div>
+    <div class="card"><h3>${t('queue')}</h3><div class="list">${queue.map(p => projCard(p)).join('') || `<p class="sub">${t('queueEmpty')}</p>`}</div></div>
+    <div class="card"><h3>${t('allProjects')}</h3><div class="tbl"><table><tr><th>${t('title')}</th><th>${t('client')}</th><th>${t('worker')}</th><th>${t('budget')}</th><th></th></tr>
+      ${P.map(p => `<tr><td><a href="#/p/${p.id}">${L(p.title)}</a></td><td>${esc(user(p.smeId).company)}</td><td>${esc(user(p.studentId)?.name || '—')}</td><td class="num">${money(p.budget)}</td><td>${pill(p.status)}</td></tr>`).join('')}</table></div></div>
+    <div class="card"><h3>${t('txs')}</h3>${txTable(db.tx.slice(0, 15))}</div>
+    <div class="card"><h3>${t('users')}</h3><div class="tbl"><table><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('role')}</th><th>${t('date')}</th></tr>
+      ${db.users.map(u => `<tr><td>${esc(u.role === 'sme' ? u.company : u.name)}</td><td>${esc(u.email)}</td><td>${t('r_' + u.role)}${u.plan ? ' · ' + esc(u.plan) : ''}</td><td>${day(u.created)}</td></tr>`).join('')}</table></div></div>`;
+};
+
+V.notes = () => {
+  const list = db.notes.filter(n => n.userId === me.id);
+  const html = `<div class="page-head"><h1>${t('notes')}</h1></div><div class="card">${list.map(n => `<div class="row" style="padding:6px 0"><p style="${n.read ? 'color:var(--ink-2)' : 'font-weight:700'}">${L(n.text)}</p><span class="sub" style="white-space:nowrap">${day(n.at)}</span></div>`).join('<div class="hr"></div>') || `<p class="empty">${t('noNotes')}</p>`}</div>`;
+  list.forEach(n => n.read = true); save();
+  return html;
+};
+
+/* ================= router ================= */
+const NEED = { sme: 'sme', new: 'sme', talent: 'sme', mine: 'student', passport: 'student', admin: 'admin', notes: 'any' };
+function render() {
+  const [r = '', arg] = location.hash.replace(/^#\/?/, '').split('/');
+  const need = NEED[r];
+  if (need && !me) return go('login');
+  if (need && need !== 'any' && me.role !== need) return go(home());
+  if ((r === 'login' || r === 'register') && me) return go(home());
+  const view = V[r] || (() => `<div class="card empty">${t('notFound')}</div>`);
+  $('#app').innerHTML = view(arg);
+  top(r);
+}
+function go(r) { const h = '#/' + r; if (location.hash === h) render(); else location.hash = h; }
+window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+/* ================= actions ================= */
+function login(u) { me = u; put(SKEY, u.id); toast(`${t('hello')}, ${u.name}!`); go(home()); }
+const A = {
+  lang() { lang = lang === 'vi' ? 'en' : 'vi'; put(LKEY, lang); render(); },
+  logout() { me = null; put(SKEY, null); go(''); },
+  demo(d) { login(db.users.find(u => u.email === d.email)); },
+  tpl(d, el) {
+    const f = $('#brief'), tp = TPL[d.k];
+    for (const k of ['title', 'scope', 'deliverable', 'criteria']) f.elements[k].value = loc(tp[k]);
+    f.elements.cat.value = d.k; f.elements.days.value = tp.days; f.elements.budget.value = tp.budget;
+    document.querySelectorAll('.tpl').forEach(b => b.classList.toggle('sel', b === el));
+    $('#split').innerHTML = split(tp.budget);
+  },
+  approveBrief(d) {
+    const p = proj(d.id); p.status = 'open';
+    notify(p.smeId, { vi: `Brief “${loc(p.title)}” đã được duyệt và đăng công khai.`, en: `Your brief “${loc(p.title)}” was approved and is now live.` });
+    save(); toast(t('st_open')); go('admin');
+  },
+  fund(d) {
+    const p = proj(d.id), a = db.apps.find(x => x.id === d.a), u = user(a.studentId);
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<form class="card" data-form="fund"><h3>${t('fundTitle')}</h3><input type="hidden" name="id" value="${p.id}"><input type="hidden" name="a" value="${a.id}">
+      <p class="sub" style="color:var(--ink-2)">${t('fundP')}</p>
+      <div class="row"><span>${t('worker')}</span><b>${esc(u.name)}</b></div><div class="row"><span>${t('budget')}</span><b class="num">${money(p.budget)}</b></div>
+      <div class="row"><span>${t('partner')}</span><b>${t('partnerName')}</b></div><p class="note-box">${t('fundSim')}</p>
+      <div class="btns"><button type="button" class="btn btn-ghost" data-act="close">${t('cancel')}</button><button class="btn btn-o">${t('payNow')}</button></div></form>`;
+    dlg.showModal();
+  },
+  close() { $('#dlg').close(); },
+  acceptMs(d) {
+    const p = proj(d.id), i = +d.i, m = p.milestones[i];
+    if (m.status !== 'submitted') return;
+    const gross = p.budget * MS[i], fee = Math.round(gross * FEE), net = gross - fee, stu = user(p.studentId);
+    m.status = 'approved'; p.escrow -= gross; stu.balance += net;
+    addTx(stu.id, 'payout', net, p.id); addTx('platform', 'fee', fee, p.id);
+    notify(stu.id, { vi: `+${money(net)}: cột mốc ${i + 1} của “${loc(p.title)}” đã được nghiệm thu.`, en: `+${money(net)}: milestone ${i + 1} of “${loc(p.title)}” was accepted.` });
+    if (p.milestones.every(x => x.status === 'approved')) p.status = 'done';
+    save(); toast(`${t('paidOut')} ${money(net)}`); render();
+  },
+  revise(d) {
+    const p = proj(d.id), m = p.milestones[+d.i];
+    if (p.revUsed >= p.revisions) return toast(t('noRevLeft'));
+    m.status = 'revise'; p.revUsed++;
+    notify(p.studentId, { vi: `Doanh nghiệp yêu cầu chỉnh sửa cột mốc ${+d.i + 1} của “${loc(p.title)}”.`, en: `The business requested a revision of milestone ${+d.i + 1} of “${loc(p.title)}”.` });
+    save(); render();
+  },
+  withdraw() {
+    addTx(me.id, 'withdraw', -me.balance); me.balance = 0; save(); toast(t('withdrawn')); render();
+  },
+  upgrade() { me.plan = 'growth'; save(); toast(t('upgraded')); render(); },
+  async reset() { if (!confirm(t('resetQ'))) return; await seed(); me = user('ops'); toast(t('resetDone')); render(); },
+};
+
+const F = {
+  async login(v) {
+    const u = db.users.find(x => x.email.toLowerCase() === v.email.trim().toLowerCase());
+    if (!u || u.pw !== await pwHash(v.email, v.pw)) return $('#err').textContent = t('badLogin');
+    login(u);
+  },
+  async register(v) {
+    const email = v.email.trim().toLowerCase();
+    if (db.users.some(u => u.email.toLowerCase() === email)) return $('#err').textContent = t('emailUsed');
+    if (v.pw.length < 6) return $('#err').textContent = t('pwShort');
+    const u = { id: uid(), role: v.role, name: v.name.trim(), email, pw: await pwHash(email, v.pw), balance: 0, created: now() };
+    if (v.role === 'sme') Object.assign(u, { company: v.company.trim(), plan: v.plan });
+    else Object.assign(u, { uni: v.uni.trim(), major: v.major.trim(), skills: v.skills });
+    db.users.push(u);
+    notify(u.id, { vi: 'Chào mừng bạn đến với ProjectBridge!', en: 'Welcome to ProjectBridge!' });
+    save(); login(u);
+  },
+  brief(v) {
+    const data = { title: v.title, cat: v.cat, scope: v.scope, deliverable: v.deliverable, criteria: v.criteria, days: +v.days, budget: +v.budget, revisions: +v.revisions, status: 'review', reviewNote: '' };
+    let p = v.id && proj(v.id);
+    if (p) Object.assign(p, data);
+    else { p = { id: uid(), smeId: me.id, ...data, revUsed: 0, escrow: 0, studentId: null, created: now(), milestones: MS.map(() => ({ status: 'todo', link: '', note: '' })) }; db.projects.unshift(p); }
+    admins().forEach(a => notify(a.id, { vi: `${me.company} gửi brief “${v.title}” để duyệt.`, en: `${me.company} submitted “${v.title}” for review.` }));
+    save(); toast(t('briefSent')); go('p/' + p.id);
+  },
+  returnBrief(v) {
+    const p = proj(v.id); p.status = 'returned'; p.reviewNote = v.note;
+    notify(p.smeId, { vi: `Brief “${loc(p.title)}” cần sửa: ${v.note}`, en: `Brief “${loc(p.title)}” needs changes: ${v.note}` });
+    save(); go('admin');
+  },
+  apply(v) {
+    const p = proj(v.id);
+    db.apps.push({ id: uid(), projectId: p.id, studentId: me.id, pitch: v.pitch, status: 'applied', created: now() });
+    notify(p.smeId, { vi: `${me.name} ứng tuyển “${loc(p.title)}”.`, en: `${me.name} applied to “${loc(p.title)}”.` });
+    save(); toast(t('applied')); render();
+  },
+  fund(v) {
+    const p = proj(v.id), a = db.apps.find(x => x.id === v.a);
+    db.apps.filter(x => x.projectId === p.id).forEach(x => {
+      x.status = x.id === a.id ? 'selected' : 'rejected';
+      if (x.id !== a.id) notify(x.studentId, { vi: `“${loc(p.title)}” đã chọn người khác. Cảm ơn bạn đã ứng tuyển.`, en: `“${loc(p.title)}” went to another student. Thanks for applying.` });
+    });
+    Object.assign(p, { status: 'active', studentId: a.studentId, escrow: p.budget });
+    addTx(me.id, 'escrow', p.budget, p.id);
+    notify(a.studentId, { vi: `Bạn được chọn cho “${loc(p.title)}”. Tiền đã ký quỹ, bắt đầu cột mốc 1.`, en: `You were selected for “${loc(p.title)}”. Funds are in escrow; start milestone 1.` });
+    save(); $('#dlg').close(); toast(t('st_active')); render();
+  },
+  submitMs(v) {
+    const p = proj(v.id), m = p.milestones[+v.i];
+    Object.assign(m, { status: 'submitted', link: v.link, note: v.note });
+    notify(p.smeId, { vi: `${me.name} đã nộp cột mốc ${+v.i + 1} của “${loc(p.title)}”.`, en: `${me.name} submitted milestone ${+v.i + 1} of “${loc(p.title)}”.` });
+    save(); toast(t('ms_submitted')); render();
+  },
+  rate(v) {
+    const p = proj(v.id); p.rating = +v.rating; p.review = v.review;
+    notify(p.studentId, { vi: `“${loc(p.title)}” đã được xác nhận và thêm vào Hộ chiếu Kinh nghiệm của bạn.`, en: `“${loc(p.title)}” was verified and added to your Experience Passport.` });
+    save(); render();
+  },
+  invite(v) {
+    const p = proj(v.pid);
+    notify(v.sid, { vi: `${me.company} mời bạn ứng tuyển “${loc(p.title)}”.`, en: `${me.company} invited you to apply to “${loc(p.title)}”.` });
+    save(); toast(t('invited'));
+  },
+};
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) A[el.dataset.act]?.(el.dataset, el); });
+document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); F[f.dataset.form]?.(Object.fromEntries(new FormData(f)), f); });
+document.addEventListener('input', e => { if (e.target.name === 'budget' && $('#split')) $('#split').innerHTML = split(+e.target.value || 0); });
+render();
+})();
+</script>
+</body>
+</html>
