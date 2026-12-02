@@ -229,7 +229,8 @@ a.card:active, .tpl:active, .demo-acc button:active { transform: scale(.985); }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 2px; }
 .stat b { font-size: 22px; white-space: nowrap; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
 .stat small { color: var(--muted); font-weight: 500; font-size: 13px; }
-@media (max-width: 600px) { .stats { grid-template-columns: 1fr 1fr; gap: 10px; } .stat { padding: 12px 14px; } .stat b { font-size: 18px; } }
+@media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; gap: 10px; } }
+@media (max-width: 600px) { .stat { padding: 12px 14px; } .stat b { font-size: 18px; } }
 
 .steps { display: flex; flex-wrap: wrap; gap: 6px; }
 .steps span { padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
