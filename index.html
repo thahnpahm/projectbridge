@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProjectBridge</title>
 <meta name="description" content="ProjectBridge: short paid projects from SMEs for students, with a verified Experience Passport.">
+<link rel="icon" type="image/svg+xml" href="logo-mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
@@ -327,6 +328,28 @@ footer { border-top: 1px solid var(--line); background: var(--surface); }
   .btn:active:not(:disabled), a.card:active, .tpl:active, .demo-acc button:active, .icon-btn:active { transform: none; }
   body.busy::after { animation: none; width: 100%; opacity: .5; }
 }
+/* checkout + billing */
+.logo .mark { flex: none; } .mini-pp .pp-head .mark { width: 22px; height: 22px; }
+.chk { display: grid; gap: 16px; padding: 22px; }
+.chk-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .chk-h h3 { font-size: 18px; } .chk-h .icon-btn { margin: -8px -8px -8px 0; }
+.chk-sum { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--rc); background: var(--sunk); }
+.chk-sum .row.total { border-top: 1px solid var(--line); padding-top: 10px; align-items: baseline; } .chk-sum .row.total b { font-size: 20px; font-weight: 700; }
+.pay-methods { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; } .pay-methods legend { margin-bottom: 8px; }
+.pay-m { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--rc); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+.pay-m input { accent-color: var(--accent); margin: 0; } .pay-m > .ph { font-size: 22px; color: var(--ink-2); }
+.pay-m span { display: grid; gap: 2px; } .pay-m b { font-size: 14.5px; font-weight: 600; } .pay-m small { font-size: 12.5px; color: var(--muted); }
+.pay-m:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); } .pay-m:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pay-m.static { cursor: default; background: var(--sunk); border-color: transparent; }
+.qr-wrap { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start; } .qr-wrap > div:first-child { display: grid; gap: 6px; justify-items: center; text-align: center; font-size: 12px; }
+.qr { width: 150px; height: 150px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: var(--rc); }
+.qr-info { display: grid; gap: 10px; } .qr-info div { display: grid; gap: 2px; } .qr-info span { font-size: 12.5px; color: var(--muted); } .qr-info b { font-size: 15px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .qr-wrap { grid-template-columns: 1fr; justify-items: center; } .qr-info { width: 100%; } }
+.chk-proc { display: grid; gap: 10px; padding: 34px 6px; text-align: center; } .chk-proc .bar i { transform-origin: 0 50%; background: var(--accent); }
+.chk-done { display: grid; gap: 16px; justify-items: center; text-align: center; } .chk-done .chk-sum { width: 100%; text-align: left; } .chk-done .btn { width: 100%; }
+.ok-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-size: 28px; }
+.cur-plan { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 24px; align-items: start; margin-bottom: 18px; }
+.plan-n { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; margin: 4px 0; }
+@media (max-width: 700px) { .cur-plan { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -344,7 +367,8 @@ const MS = [0.3, 0.3, 0.4];     // tỷ lệ giải ngân 3 cột mốc
 const KEY = 'pb_db_v1', SKEY = 'pb_session', LKEY = 'pb_lang';
 // URL Web App của Google Apps Script (kết thúc bằng /exec). Để trống = chạy riêng trên trình duyệt (localStorage).
 const API = 'https://script.google.com/macros/s/AKfycbziD1MRbje3_wX_PhaxRuS6T1O3WmAw9VqG4SzQUCFNJ0hPJ7HukxWKmfTjAiAbRLTY3Q/exec';
-const LOGO = '<svg width="28" height="20" viewBox="0 0 30 22" aria-hidden="true"><path d="M4 16 A11 11 0 0 1 26 16" fill="none" stroke="#C2410C" stroke-width="3.2" stroke-linecap="round"/><rect x="1" y="16" width="28" height="3.4" rx="1.7" fill="currentColor"/></svg>';
+const mark = dark => `<svg class="mark" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="${dark ? '#FFFFFF' : '#0E1726'}"/><path d="M14.5 15.5V24M20 14V24M25.5 15.5V24" stroke="${dark ? '#0E1726' : '#FFFFFF'}" stroke-width="1.6" stroke-opacity=".55"/><path d="M9 24A11 11 0 0 1 31 24" fill="none" stroke="#F2773A" stroke-width="3.4" stroke-linecap="round"/><rect x="6" y="23.5" width="28" height="3.6" rx="1.8" fill="${dark ? '#0E1726' : '#FFFFFF'}"/></svg>`;
+const LOGO = mark(0), LOGO_D = mark(1);
 const ic = n => `<i class="ph ph-${n}" aria-hidden="true"></i>`;
 
 /* ================= i18n ================= */
@@ -450,6 +474,29 @@ const T = {
   dWithdraw: ['có trong ví, có thể rút về ngân hàng', 'in your wallet, ready to withdraw'], dFirstApply: ['Ứng tuyển dự án đầu tiên, miễn phí', 'Apply to your first project, it is free'],
   forYou: ['Dự án đang mở cho bạn', 'Open projects for you'], fitSkill: ['Hợp kỹ năng của bạn', 'Matches your skills'],
   earned: ['Đã nhận tổng cộng', 'Earned in total'], kWaitingApps: ['Đơn đang chờ', 'Pending applications'],
+  billing: ['Gói & thanh toán', 'Plan & billing'], renews: ['gia hạn ngày', 'renews on'], freeForever: ['Miễn phí, không cần thanh toán', 'Free, no payment needed'],
+  usingPlan: ['Đang dùng', 'Current plan'], upgradeTo: ['Nâng cấp lên', 'Upgrade to'], downgradeTo: ['Chuyển xuống gói này', 'Switch to this plan'],
+  downQ: ['Tính năng của gói cao hơn sẽ tắt ngay và không hoàn tiền phần còn lại. Chuyển xuống gói', 'Higher-plan features turn off immediately and the remaining period is not refunded. Switch to'],
+  downDone: ['Đã đổi gói.', 'Plan changed.'], payHistory: ['Lịch sử thanh toán', 'Payment history'], noPay: ['Chưa có thanh toán nào.', 'No payments yet.'],
+  planNote: ['Gói tính theo tháng, trả trước. Khi nâng cấp, bạn trả đủ giá gói mới và chu kỳ 30 ngày tính lại từ hôm nay. Phí nền tảng 12% áp dụng cho mọi gói.', 'Plans are billed monthly in advance. When you upgrade you pay the full price of the new plan and a new 30-day period starts today. The 12% platform fee applies on every plan.'],
+  planBuyTitle: ['Thanh toán gói', 'Plan payment'], period: ['Chu kỳ', 'Billing period'], period30: ['30 ngày', '30 days'], total: ['Tổng thanh toán', 'Total'],
+  youReceive: ['Số tiền nhận', 'You receive'], payMethod: ['Phương thức thanh toán', 'Payment method'],
+  payQr: ['Chuyển khoản qua mã QR', 'Bank transfer (QR)'], payQrS: ['Quét mã bằng ứng dụng ngân hàng', 'Scan with your banking app'],
+  payWallet: ['Ví điện tử', 'E-wallet'], payWalletS: ['Xác nhận trong ứng dụng ví', 'Confirm in your wallet app'],
+  payCard: ['Thẻ thử nghiệm Visa •••• 4242', 'Test card Visa •••• 4242'], payCardS: ['Thẻ giả lập, không cần nhập số thẻ', 'Simulated card, nothing to type'],
+  payNowAmt: ['Thanh toán', 'Pay'], confirmWithdraw: ['Rút', 'Withdraw'],
+  bankLinked: ['Tài khoản ngân hàng đã liên kết •••• 6789', 'Linked bank account •••• 6789'], bankLinkedS: ['Tài khoản mô phỏng, tiền về trong 1 ngày làm việc', 'Simulated account, arrives within 1 business day'],
+  wFee: ['Phí rút tiền', 'Withdrawal fee'], qrFake: ['Mã QR mô phỏng, không quét được', 'Simulated QR code, cannot be scanned'],
+  qrNote: ['Đây là bản demo: bấm “Tôi đã chuyển khoản” để giả lập việc chuyển tiền.', 'This is a demo: press “I have transferred” to simulate the transfer.'],
+  qrTo: ['Người nhận', 'Recipient'], qrToV: ['ProjectBridge Escrow (mô phỏng)', 'ProjectBridge Escrow (simulated)'], qrMemo: ['Nội dung chuyển khoản', 'Transfer note'], qrExp: ['Hết hạn sau', 'Expires in'],
+  iPaid: ['Tôi đã chuyển khoản', 'I have transferred'], back: ['Quay lại', 'Back'],
+  proc: ['Đang xác nhận thanh toán', 'Confirming payment'], procW: ['Đang xử lý lệnh rút tiền', 'Processing withdrawal'], procS: ['Đối tác thanh toán đang kiểm tra giao dịch (mô phỏng).', 'The payment partner is checking the transaction (simulated).'],
+  paid: ['Thanh toán thành công', 'Payment successful'], paidW: ['Đã tạo lệnh rút tiền', 'Withdrawal requested'],
+  ref: ['Mã giao dịch', 'Transaction ID'], time: ['Thời gian', 'Time'], method: ['Phương thức', 'Method'], done: ['Xong', 'Done'],
+  payFail: ['Chưa hoàn tất: dữ liệu vừa thay đổi hoặc mất kết nối. Chưa có khoản nào bị trừ.', 'Not completed: the data changed or the connection dropped. Nothing was charged.'],
+  t_sub: ['Phí gói', 'Plan fee'], k_sub: ['Doanh thu gói', 'Plan revenue'], project: ['Dự án', 'Project'], msSplit: ['Giải ngân theo cột mốc', 'Released per milestone'],
+  viewPlans: ['Xem các gói', 'See plans'], managePlan: ['Quản lý gói', 'Manage plan'],
+  regPaidHint: ['Gói trả phí: bạn thanh toán ngay sau khi tạo tài khoản.', 'Paid plans: you pay right after creating the account.'],
   noTx: ['Chưa có giao dịch.', 'No transactions yet.'], noTalent: ['Chưa có sinh viên nào được xác nhận.', 'No verified students yet.'],
   stale: ['Dữ liệu vừa thay đổi, đã tải lại.', 'Data changed, reloaded.'],
 };
@@ -534,7 +581,8 @@ function openDlg(html) {
   anim(d, [DLG_OFF, { opacity: 1, transform: 'none' }], SP.dialog);
 }
 async function closeDlg() {
-  const d = $('#dlg'); if (!d.open) return;
+  const d = $('#dlg'); if (!d.open || chk?.lock) return;
+  clearInterval(qrTimer);
   d.classList.add('closing');
   const a = anim(d, [{ opacity: 1, transform: 'none' }, DLG_OFF], { e: EZ.away, d: 200 }, { fill: 'forwards' });
   if (a) await a.finished.catch(() => {});
@@ -543,7 +591,7 @@ async function closeDlg() {
 $('#dlg').addEventListener('cancel', e => { e.preventDefault(); closeDlg(); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.open) anim(d.querySelector('.faq-a'), [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { e: EZ.soft, d: 350 }); }, true);
 function notify(userId, text) { db.notes.unshift({ id: uid(), userId, text, at: now(), read: false }); }
-function addTx(userId, type, amount, projectId) { db.tx.unshift({ id: uid(), userId, type, amount, projectId, at: now() }); }
+function addTx(userId, type, amount, projectId, extra = {}) { db.tx.unshift({ id: uid(), userId, type, amount, projectId, ...extra, at: now() }); }
 const admins = () => db.users.filter(u => u.role === 'admin');
 
 /* ================= templates & milestones ================= */
@@ -594,7 +642,7 @@ async function seed() {
   const users = [
     U('ops', 'admin', 'Ops ProjectBridge', 'ops@pb.demo'),
     U('lan', 'sme', 'Chị Lan', 'lan@pb.demo', { company: 'Shop mỹ phẩm Lan', plan: 'starter' }),
-    U('an', 'sme', 'Anh An', 'an@pb.demo', { company: 'Cà phê Bình Minh', plan: 'growth' }),
+    U('an', 'sme', 'Anh An', 'an@pb.demo', { company: 'Cà phê Bình Minh', plan: 'growth', planUntil: new Date(Date.now() + 18 * 864e5).toISOString() }),
     U('minh', 'student', 'Minh', 'minh@pb.demo', { uni: 'Đại học Ngoại thương', major: 'Marketing', skills: 'Nghiên cứu thị trường, Excel, Canva' }),
     U('linh', 'student', 'Linh', 'linh@pb.demo', { uni: 'Đại học Kinh tế Quốc dân', major: 'Hệ thống thông tin', skills: 'Excel, Power BI, SQL', balance: 1320000 }),
   ];
@@ -611,7 +659,7 @@ async function seed() {
       P('p4', 'lan', 'design', 'review'),
     ],
     apps: [{ id: 'a1', projectId: 'p3', studentId: 'linh', pitch: 'Em đã làm dashboard bán hàng bằng Power BI ở môn Hệ thống thông tin.', status: 'selected', created: now() }],
-    tx: [tx('platform', 'fee', 180000), tx('linh', 'payout', 1320000), tx('an', 'escrow', 1500000)],
+    tx: [tx('platform', 'fee', 180000), tx('linh', 'payout', 1320000), tx('an', 'escrow', 1500000), { id: uid(), userId: 'an', type: 'sub', amount: 199000, projectId: null, plan: 'growth', ref: 'PBSEED01', method: 'card', at: now() }],
     notes: [{ id: uid(), userId: 'ops', text: { vi: 'Shop mỹ phẩm Lan gửi brief “Thiết kế banner & poster” để duyệt.', en: 'Shop mỹ phẩm Lan submitted “Banner & poster design” for review.' }, at: now(), read: false }],
   };
 }
@@ -630,7 +678,7 @@ const pill = st => `<span class="pill ${{ review: 'p-orange', returned: 'p-red',
 const avatar = u => `<div class="avatar ${u.role === 'sme' ? 'av-o' : u.role === 'student' ? 'av-b' : 'av-k'}">${esc((u.name || '?')[0])}</div>`;
 function top(r) {
   const nav = !me ? [['', t('home')], ['browse', t('browse')]]
-    : me.role === 'sme' ? [['', t('overview')], ['sme', t('myProjects')], ['new', t('newProject')], ['talent', t('talent')], ['browse', t('browse')]]
+    : me.role === 'sme' ? [['', t('overview')], ['sme', t('myProjects')], ['new', t('newProject')], ['talent', t('talent')], ['billing', t('billing')]]
     : me.role === 'student' ? [['', t('overview')], ['browse', t('browse')], ['mine', t('myWork')], ['passport', t('passport')]]
     : [['admin', t('ops')], ['browse', t('browse')]];
   const unread = me ? db.notes.filter(n => n.userId === me.id && !n.read).length : 0;
@@ -671,7 +719,7 @@ function heroArt() {
     <span class="mini-meta"><span>${open.days} ${t('days')}</span><span class="num">${money(open.budget)}</span></span>${pill('open')}</a>` : '';
   if (best) {
     const [u, v] = best, p = v[0];
-    out += `<a class="mini-pp" href="#/u/${u.id}"><div class="pp-head"><span>${t('ppTitle')}</span>${LOGO}</div>
+    out += `<a class="mini-pp" href="#/u/${u.id}"><div class="pp-head"><span>${t('ppTitle')}</span>${LOGO_D}</div>
       <div class="mini-body"><div class="person">${avatar(u)}<div><b>${esc(u.name)}</b><small>${esc(u.uni)}</small></div></div>
       <div class="mini-entry"><small>${esc(user(p.smeId)?.company)}, ${t('c_' + p.cat)}</small><b>${L(p.title)}</b><span class="stars">${stars(p.rating)}</span><p>“${L(p.review)}”</p></div></div>
       <div class="stamp sm"><span><b>${t('stamp1')}</b><small>${t('stamp2')}</small></span></div></a>`;
@@ -789,8 +837,8 @@ function dashSme() {
       <div class="card" data-rv="card"><h3>${t('todoSme')}</h3><div class="todo">${todo.join('') || `<p class="sub">${t('allClear')}</p>`}</div></div>
       <div class="card" data-rv="card" style="--i:1"><div class="card-h"><h3>${t('activeNow')}</h3><a class="link" href="#/sme">${t('myProjects')}</a></div>${progList(by('active'), p => p.studentId)}</div>
     </div><div style="display:grid;gap:22px">
-      <div class="card" data-rv="card" style="--i:2"><div class="label">${t('yourPlan')}</div><b style="font-size:22px">${plan[0].toUpperCase() + plan.slice(1)}</b>
-        ${plan === 'starter' ? `<p class="sub">${t('tdLocked')}</p><button class="btn btn-line" data-act="upgrade" style="justify-self:start">${t('upgrade')}</button>`
+      <div class="card" data-rv="card" style="--i:2"><div class="card-h"><div class="label">${t('yourPlan')}</div><a class="link" href="#/billing">${t('managePlan')}</a></div><b style="font-size:22px">${PLANS[plan].n}</b>${me.planUntil && plan !== 'starter' ? `<span class="sub">${t('renews')} ${day(me.planUntil)}</span>` : ''}
+        ${plan === 'starter' ? `<p class="sub">${t('tdLocked')}</p><a class="btn btn-o" href="#/billing" style="justify-self:start">${t('viewPlans')}</a>`
           : `<p class="sub">${t('planTalentP')}</p><a class="btn btn-line" href="#/talent" style="justify-self:start">${ic('magnifying-glass')}${t('talent')}</a>`}</div>
       ${notesMini()}
     </div></div>`;
@@ -850,7 +898,7 @@ V.register = (role = 'student') => {
       <div class="field"><label for="rn">${t('name')}</label><input id="rn" name="name" required autocomplete="name"></div>
       ${role === 'sme' ? `
         <div class="field"><label for="rc">${t('company')}</label><input id="rc" name="company" required autocomplete="organization"></div>
-        <div class="field"><label for="rpl">${t('plan')}</label><select id="rpl" name="plan"><option value="starter">Starter · ${t('free')}</option><option value="growth">Growth · ${money(199000)}${t('perMonth')}</option><option value="business">Business · ${money(599000)}${t('perMonth')}</option></select></div>`
+        <div class="field"><label for="rpl">${t('plan')}</label><select id="rpl" name="plan"><option value="starter">Starter · ${t('free')}</option><option value="growth">Growth · ${money(199000)}${t('perMonth')}</option><option value="business">Business · ${money(599000)}${t('perMonth')}</option></select><small class="sub">${t('regPaidHint')}</small></div>`
       : `
         <div class="field"><label for="ru">${t('uni')}</label><input id="ru" name="uni" required></div>
         <div class="field"><label for="rm">${t('major')}</label><input id="rm" name="major" required></div>
@@ -1028,7 +1076,7 @@ V.u = id => {
   const list = verifiedOf(id);
   const avg = list.length ? (list.reduce((a, p) => a + p.rating, 0) / list.length).toFixed(1) : '0';
   return `<div class="passport" style="max-width:860px;width:100%;margin:0 auto">
-    <div class="pp-head"><h2>${t('ppTitle')}</h2><span class="logo">${LOGO}ProjectBridge</span></div>
+    <div class="pp-head"><h2>${t('ppTitle')}</h2><span class="logo">${LOGO_D}ProjectBridge</span></div>
     ${list.length ? `<div class="stamp"><span><b>${t('stamp1')}</b><small>${t('stamp2')}</small></span></div>` : ''}
     <div class="pp-body">
       <div class="pp-who">${avatar(u)}<div><h3>${esc(u.name)}</h3><div class="sub">${esc(u.uni)} · ${esc(u.major)}</div><div class="sub">${list.length} ${t('verified')} · ${avg} ${t('avg')}</div></div></div>
@@ -1041,7 +1089,7 @@ V.u = id => {
 
 V.talent = () => {
   if (me.plan === 'starter') return `<div class="page-head"><h1>${t('talent')}</h1><span class="pill p-orange">${t('phase2')}</span></div>
-    <div class="card"><p>${t('tdLocked')}</p><button class="btn btn-o" data-act="upgrade" style="justify-self:start">${t('upgrade')}</button></div>`;
+    <div class="card"><p>${t('tdLocked')}</p><a class="btn btn-o" href="#/billing" style="justify-self:start">${t('viewPlans')}</a></div>`;
   const open = db.projects.filter(p => p.smeId === me.id && p.status === 'open');
   const studs = db.users.filter(u => u.role === 'student' && verifiedOf(u.id).length);
   return `<div class="page-head"><div><h1>${t('talent')}</h1><div class="sub">${t('tdP')}</div></div><span class="pill p-orange">${t('phase2')}</span></div>
@@ -1061,6 +1109,7 @@ V.admin = () => {
       <div class="stat"><b>${db.users.filter(u => u.role === 'sme').length} / ${db.users.filter(u => u.role === 'student').length}</b><small>${t('k_users')} (${t('r_sme')} / ${t('r_student')})</small></div>
       <div class="stat"><b class="num" data-count="${gmv}" data-fmt="money">${money(gmv)}</b><small>${t('k_gmv')}</small></div>
       <div class="stat"><b class="num" data-count="${fee}" data-fmt="money">${money(fee)}</b><small>${t('k_rev')}</small></div>
+      <div class="stat"><b class="num" data-count="${subRev()}" data-fmt="money">${money(subRev())}</b><small>${t('k_sub')}</small></div>
       <div class="stat"><b class="num" data-count="${P.reduce((a, p) => a + p.escrow, 0)}" data-fmt="money">${money(P.reduce((a, p) => a + p.escrow, 0))}</b><small>${t('k_escrow')}</small></div>
       <div class="stat"><b>${queue.length}</b><small>${t('k_queue')}</small></div>
     </div>
@@ -1079,8 +1128,106 @@ V.notes = () => {
   return html;
 };
 
+/* ================= thanh toán mô phỏng (checkout) ================= */
+// Không có cổng thanh toán thật: mọi phương thức chỉ đổi dữ liệu demo, không ô nào nhận số thẻ hay số tài khoản thật.
+const PAY = { qr: ['qr-code', 'payQr', 'payQrS'], wallet: ['wallet', 'payWallet', 'payWalletS'], card: ['credit-card', 'payCard', 'payCardS'] };
+const PLANS = { starter: { n: 'Starter', price: 0, k: 'plStarter' }, growth: { n: 'Growth', price: 199000, k: 'plGrowth' }, business: { n: 'Business', price: 599000, k: 'plBusiness' } };
+const RANK = { starter: 0, growth: 1, business: 2 };
+const methodName = m => m === 'bank' ? t('bankLinked') : PAY[m] ? t(PAY[m][1]) : '-';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let chk = null, qrTimer = null;
+// o: { title, rows: [[label, html]], amount, note?, payout?, run: async (ref, method) => boolean }
+function checkout(o) {
+  chk = { ...o, method: o.payout ? 'bank' : 'qr', ref: 'PB' + Date.now().toString(36).toUpperCase().slice(-6) + uid().slice(0, 3).toUpperCase(), lock: false };
+  openDlg(`<div class="card chk" id="chk"></div>`); chkStep('pick', true);
+}
+function qrSvg(seed) {
+  let s = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  const N = 25, fin = (x, y) => [[0, 0], [N - 7, 0], [0, N - 7]].some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+  let d = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!fin(x, y) && rnd() < .5) d += `M${x} ${y}h1v1h-1z`;
+  const f = ([a, b]) => `<rect x="${a + .5}" y="${b + .5}" width="6" height="6" rx="1.2" fill="none" stroke="#0E1726"/><rect x="${a + 2}" y="${b + 2}" width="3" height="3" rx=".6" fill="#0E1726"/>`;
+  return `<svg class="qr" viewBox="-1 -1 ${N + 2} ${N + 2}" role="img" aria-label="${t('qrFake')}"><path d="${d}" fill="#0E1726"/>${[[0, 0], [N - 7, 0], [0, N - 7]].map(f).join('')}</svg>`;
+}
+function chkStep(step, first) {
+  const el = $('#chk'), c = chk; if (!el || !c) return;
+  clearInterval(qrTimer);
+  const head = `<div class="chk-h"><h3>${c.title}</h3>${c.lock ? '' : `<button type="button" class="icon-btn" data-act="close" aria-label="${t('cancel')}">${ic('x')}</button>`}</div>`;
+  const sum = `<div class="chk-sum">${c.rows.map(([l, v]) => `<div class="row"><span>${l}</span><b>${v}</b></div>`).join('')}
+    <div class="row total"><span>${t(c.payout ? 'youReceive' : 'total')}</span><b class="num">${money(c.amount)}</b></div></div>`;
+  let h = '';
+  if (step === 'pick') h = head + sum + (c.note ? `<p class="sub">${c.note}</p>` : '') + (c.payout
+    ? `<div class="pay-m static">${ic('bank')}<span><b>${t('bankLinked')}</b><small>${t('bankLinkedS')}</small></span></div>`
+    : `<fieldset class="pay-methods"><legend class="label">${t('payMethod')}</legend>${Object.entries(PAY).map(([k, [icon, l, s]]) =>
+        `<label class="pay-m"><input type="radio" name="pm" value="${k}"${c.method === k ? ' checked' : ''}>${ic(icon)}<span><b>${t(l)}</b><small>${t(s)}</small></span></label>`).join('')}</fieldset>`)
+    + `<p class="note-box">${t('fundSim')}</p><button type="button" class="btn btn-o lg" data-act="chkGo">${t(c.payout ? 'confirmWithdraw' : 'payNowAmt')} ${money(c.amount)}</button>`;
+  if (step === 'qr') h = head + `<div class="qr-wrap"><div>${qrSvg(c.ref)}<small class="sub">${t('qrFake')}</small></div><div class="qr-info">
+      <div><span>${t('qrTo')}</span><b>${t('qrToV')}</b></div><div><span>${t('amount')}</span><b class="num">${money(c.amount)}</b></div>
+      <div><span>${t('qrMemo')}</span><b class="num">${c.ref}</b></div><div><span>${t('qrExp')}</span><b class="num" id="qrT">10:00</b></div></div></div>
+    <p class="sub">${t('qrNote')}</p><div class="btns"><button type="button" class="btn btn-ghost" data-act="chkBack">${t('back')}</button><button type="button" class="btn btn-o" data-act="chkPaid">${t('iPaid')}</button></div>`;
+  if (step === 'proc') h = `<div class="chk-proc"><b>${t(c.payout ? 'procW' : 'proc')}</b><small class="sub">${t('procS')}</small><div class="bar"><i id="procBar" style="transform:scaleX(0)"></i></div></div>`;
+  if (step === 'done') h = `<div class="chk-done"><span class="ok-ic">${ic('check')}</span><h3>${t(c.payout ? 'paidW' : 'paid')}</h3>
+    <div class="chk-sum"><div class="row"><span>${t('ref')}</span><b class="num">${c.ref}</b></div><div class="row"><span>${t('time')}</span><b>${new Date().toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB')}</b></div>
+    <div class="row"><span>${t('method')}</span><b>${methodName(c.method)}</b></div><div class="row total"><span>${t('amount')}</span><b class="num">${money(c.amount)}</b></div></div>
+    <button type="button" class="btn btn-b" data-act="close">${t('done')}</button></div>`;
+  if (step === 'fail') h = head + `<p class="note-box red">${t('payFail')}</p><button type="button" class="btn btn-line" data-act="close">${t('cancel')}</button>`;
+  el.innerHTML = h;
+  if (!first) anim(el, [{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], { e: EZ.out, d: 150 });
+  if (step === 'qr') { let left = 600; qrTimer = setInterval(() => { left--; const q = $('#qrT'); if (!q || left < 0) return clearInterval(qrTimer); q.textContent = `${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; }, 1000); }
+  if (step === 'done') anim($('.ok-ic'), [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'none' }], SP.checkPop);
+}
+async function chkProcess() {
+  const c = chk; c.lock = true; chkStep('proc');
+  anim($('#procBar'), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { e: EZ.soft, d: 1400 }, { fill: 'forwards' });
+  const [ok] = await Promise.all([c.run(c.ref, c.method).catch(() => false), sleep(1400)]);
+  c.lock = false; chkStep(ok ? 'done' : 'fail'); render();
+}
+
+function doFund(pid, aid, ref, method) {
+  return commit(() => {
+    const p = proj(pid), a = db.apps.find(x => x.id === aid);
+    if (!p || !a || p.status !== 'open') return false;
+    db.apps.filter(x => x.projectId === p.id).forEach(x => {
+      x.status = x.id === a.id ? 'selected' : 'rejected';
+      if (x.id !== a.id) notify(x.studentId, { vi: `“${loc(p.title)}” đã chọn người khác. Cảm ơn bạn đã ứng tuyển.`, en: `“${loc(p.title)}” went to another student. Thanks for applying.` });
+    });
+    Object.assign(p, { status: 'active', studentId: a.studentId, escrow: p.budget });
+    addTx(me.id, 'escrow', p.budget, p.id, { ref, method });
+    notify(a.studentId, { vi: `Bạn được chọn cho “${loc(p.title)}”. Tiền đã ký quỹ, bắt đầu cột mốc 1.`, en: `You were selected for “${loc(p.title)}”. Funds are in escrow; start milestone 1.` });
+  });
+}
+function doPlan(plan, ref, method) {
+  return commit(() => {
+    const u = user(me.id); if (!u || RANK[plan] <= RANK[u.plan || 'starter']) return false;
+    u.plan = plan; u.planUntil = new Date(Date.now() + 30 * 864e5).toISOString();
+    addTx(u.id, 'sub', PLANS[plan].price, null, { ref, method, plan });
+    notify(u.id, { vi: `Đã kích hoạt gói ${PLANS[plan].n} đến ${day(u.planUntil)}.`, en: `${PLANS[plan].n} plan active until ${day(u.planUntil)}.` });
+    admins().forEach(a => notify(a.id, { vi: `${u.company} nâng cấp lên gói ${PLANS[plan].n}.`, en: `${u.company} upgraded to ${PLANS[plan].n}.` }));
+  });
+}
+
+V.billing = () => {
+  const plan = me.plan || 'starter', P = PLANS[plan];
+  const pays = db.tx.filter(x => x.userId === me.id && (x.type === 'escrow' || x.type === 'sub'));
+  return `<div class="page-head"><div><h1>${t('billing')}</h1><div class="sub">${esc(me.company)}</div></div></div>
+    <div class="card cur-plan" data-rv="card"><div><div class="label">${t('yourPlan')}</div><b class="plan-n">${P.n}</b>
+      <div class="sub">${P.price ? `${money(P.price)}${t('perMonth')}${me.planUntil ? `, ${t('renews')} ${day(me.planUntil)}` : ''}` : t('freeForever')}</div></div>
+      <ul class="checks">${t(P.k).split(' · ').map(x => `<li>${ic('check')}<span>${x[0].toUpperCase() + x.slice(1)}</span></li>`).join('')}</ul></div>
+    <div class="plans" data-rv="card" style="--i:1">${Object.entries(PLANS).map(([k, p]) => `<div class="plan ${k === plan ? 'hl' : ''}"><h3>${p.n}</h3>
+      <div class="price"><b class="num">${p.price ? money(p.price) : t('free')}</b>${p.price ? `<span class="sub">${t('perMonth')}</span>` : ''}</div>
+      <ul class="checks">${t(p.k).split(' · ').map(x => `<li>${ic('check')}<span>${x[0].toUpperCase() + x.slice(1)}</span></li>`).join('')}</ul>
+      ${k === plan ? `<button class="btn btn-line" disabled>${t('usingPlan')}</button>`
+        : RANK[k] > RANK[plan] ? `<button class="btn btn-o" data-act="buyPlan" data-plan="${k}">${t('upgradeTo')} ${p.n}</button>`
+        : `<button class="btn btn-line" data-act="downgrade" data-plan="${k}">${t('downgradeTo')}</button>`}</div>`).join('')}</div>
+    <p class="sub">${t('planNote')}</p>
+    <div class="card" data-rv="card" style="--i:2"><h3>${t('payHistory')}</h3>${pays.length ? `<div class="tbl"><table><tr><th>${t('date')}</th><th>${t('type')}</th><th>${t('method')}</th><th>${t('ref')}</th><th style="text-align:right">${t('amount')}</th></tr>
+      ${pays.map(x => `<tr><td>${day(x.at)}</td><td>${x.type === 'sub' ? `${t('t_sub')} ${PLANS[x.plan]?.n || ''}` : `${t('t_escrow')}${x.projectId ? ` · <a href="#/p/${x.projectId}">${L(proj(x.projectId)?.title)}</a>` : ''}`}</td>
+        <td>${methodName(x.method)}</td><td class="num">${esc(x.ref || '-')}</td><td class="num" style="text-align:right">${money(x.amount)}</td></tr>`).join('')}</table></div>` : `<p class="sub">${t('noPay')}</p>`}</div>`;
+};
+
+const subRev = () => db.tx.filter(x => x.type === 'sub').reduce((a, x) => a + x.amount, 0);
 /* ================= router ================= */
-const NEED = { sme: 'sme', new: 'sme', talent: 'sme', mine: 'student', passport: 'student', admin: 'admin', notes: 'any' };
+const NEED = { billing: 'sme', sme: 'sme', new: 'sme', talent: 'sme', mine: 'student', passport: 'student', admin: 'admin', notes: 'any' };
 function render(enter = false) {
   const [r = '', arg] = location.hash.replace(/^#\/?/, '').split('/');
   const need = NEED[r];
@@ -1115,7 +1262,7 @@ window.addEventListener('hashchange', () => { render(true); scrollTo(0, 0); refr
 setInterval(refresh, 15000);
 
 /* ================= actions ================= */
-function login(u) { me = u; put(SKEY, u.id); toast(`${t('hello')}, ${u.name}!`); go(home()); }
+function login(u, to) { me = u; put(SKEY, u.id); toast(`${t('hello')}, ${u.name}!`); go(to ?? home()); }
 const A = {
   lang() { lang = lang === 'vi' ? 'en' : 'vi'; put(LKEY, lang); render(); },
   logout() { me = null; put(SKEY, null); go(''); },
@@ -1138,12 +1285,21 @@ const A = {
   },
   fund(d) {
     const p = proj(d.id), a = db.apps.find(x => x.id === d.a), u = user(a.studentId);
-    openDlg(`<form class="card" data-form="fund"><h3>${t('fundTitle')}</h3><input type="hidden" name="id" value="${p.id}"><input type="hidden" name="a" value="${a.id}">
-      <p class="sub" style="color:var(--ink-2)">${t('fundP')}</p>
-      <div class="row"><span>${t('worker')}</span><b>${esc(u.name)}</b></div><div class="row"><span>${t('budget')}</span><b class="num">${money(p.budget)}</b></div>
-      <div class="row"><span>${t('partner')}</span><b>${t('partnerName')}</b></div><p class="note-box">${t('fundSim')}</p>
-      <div class="btns"><button type="button" class="btn btn-ghost" data-act="close">${t('cancel')}</button><button class="btn btn-o">${t('payNow')}</button></div></form>`);
+    checkout({ title: t('fundTitle'), amount: p.budget, note: t('fundP'), rows: [[t('project'), L(p.title)], [t('worker'), esc(u.name)], [t('msSplit'), '30% / 30% / 40%']],
+      run: (ref, m) => doFund(p.id, a.id, ref, m) });
   },
+  buyPlan(d) {
+    const p = PLANS[d.plan]; if (!p || !p.price) return;
+    checkout({ title: t('planBuyTitle'), amount: p.price, note: t('planNote'), rows: [[t('plan'), p.n], [t('period'), t('period30')]], run: (ref, m) => doPlan(d.plan, ref, m) });
+  },
+  async downgrade(d) {
+    if (!confirm(`${t('downQ')} ${PLANS[d.plan].n}?`)) return;
+    const ok = await commit(() => { const u = user(me.id); if (RANK[d.plan] >= RANK[u.plan || 'starter']) return false; u.plan = d.plan; if (d.plan === 'starter') u.planUntil = null; });
+    toast(ok ? t('downDone') : t('stale')); render();
+  },
+  chkGo() { if (chk.payout || chk.method !== 'qr') chkProcess(); else chkStep('qr'); },
+  chkBack() { chkStep('pick'); },
+  chkPaid() { chkProcess(); },
   close() { closeDlg(); },
   async acceptMs(d) {
     let net = 0;
@@ -1170,17 +1326,10 @@ const A = {
     });
     if (!ok) toast(full ? t('noRevLeft') : t('stale')); render();
   },
-  async withdraw() {
-    const ok = await commit(() => {
-      const u = user(me.id);
-      if (!u.balance) return false;
-      addTx(u.id, 'withdraw', -u.balance); u.balance = 0;
-    });
-    if (ok) toast(t('withdrawn')); render();
-  },
-  async upgrade() {
-    if (await commit(() => { user(me.id).plan = 'growth'; })) toast(t('upgraded'));
-    render();
+  withdraw() {
+    const bal = me.balance; if (!bal) return;
+    checkout({ payout: true, title: t('withdraw'), amount: bal, rows: [[t('wallet'), money(bal)], [t('wFee'), money(0)]],
+      run: ref => commit(() => { const u = user(me.id); if (u.balance !== bal) return false; addTx(u.id, 'withdraw', -bal, null, { ref, method: 'bank' }); u.balance = 0; }) });
   },
   async reset() {
     if (!confirm(t('resetQ'))) return;
@@ -1211,7 +1360,7 @@ const F = {
     const email = v.email.trim().toLowerCase();
     if (v.pw.length < 6) return $('#err').textContent = t('pwShort');
     const u = { id: uid(), role: v.role, name: v.name.trim(), email, pw: await pwHash(email, v.pw), balance: 0, created: now() };
-    if (v.role === 'sme') Object.assign(u, { company: v.company.trim(), plan: v.plan });
+    if (v.role === 'sme') Object.assign(u, { company: v.company.trim(), plan: 'starter' });
     else Object.assign(u, { uni: v.uni.trim(), major: v.major.trim(), skills: v.skills });
     let dup = false;
     const ok = await commit(() => {
@@ -1220,7 +1369,10 @@ const F = {
       notify(u.id, { vi: 'Chào mừng bạn đến với ProjectBridge!', en: 'Welcome to ProjectBridge!' });
     });
     if (dup) return $('#err').textContent = t('emailUsed');
-    if (ok) login(user(u.id));
+    if (!ok) return;
+    const paid = v.role === 'sme' && PLANS[v.plan]?.price;
+    login(user(u.id), paid ? 'billing' : null);
+    if (paid) setTimeout(() => A.buyPlan({ plan: v.plan }), 600);
   },
   async brief(v) {
     let id = v.id;
@@ -1253,20 +1405,6 @@ const F = {
     });
     toast(ok ? t('applied') : t('stale')); render();
   },
-  async fund(v) {
-    const ok = await commit(() => {
-      const p = proj(v.id), a = db.apps.find(x => x.id === v.a);
-      if (!p || !a || p.status !== 'open') return false;
-      db.apps.filter(x => x.projectId === p.id).forEach(x => {
-        x.status = x.id === a.id ? 'selected' : 'rejected';
-        if (x.id !== a.id) notify(x.studentId, { vi: `“${loc(p.title)}” đã chọn người khác. Cảm ơn bạn đã ứng tuyển.`, en: `“${loc(p.title)}” went to another student. Thanks for applying.` });
-      });
-      Object.assign(p, { status: 'active', studentId: a.studentId, escrow: p.budget });
-      addTx(me.id, 'escrow', p.budget, p.id);
-      notify(a.studentId, { vi: `Bạn được chọn cho “${loc(p.title)}”. Tiền đã ký quỹ, bắt đầu cột mốc 1.`, en: `You were selected for “${loc(p.title)}”. Funds are in escrow; start milestone 1.` });
-    });
-    closeDlg(); toast(ok ? t('st_active') : t('stale')); render();
-  },
   async submitMs(v) {
     const ok = await commit(() => {
       const p = proj(v.id), m = p?.milestones[+v.i];
@@ -1297,6 +1435,7 @@ const F = {
 
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !busyN) A[el.dataset.act]?.(el.dataset, el); });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); if (!busyN) F[f.dataset.form]?.(Object.fromEntries(new FormData(f)), f); });
+document.addEventListener('change', e => { if (e.target.name === 'pm' && chk) chk.method = e.target.value; });
 document.addEventListener('input', e => { if (e.target.name === 'budget' && $('#split')) $('#split').innerHTML = split(+e.target.value || 0); });
 render(true);
 })();
