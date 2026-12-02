@@ -367,8 +367,7 @@ const MS = [0.3, 0.3, 0.4];     // tỷ lệ giải ngân 3 cột mốc
 const KEY = 'pb_db_v1', SKEY = 'pb_session', LKEY = 'pb_lang';
 // URL Web App của Google Apps Script (kết thúc bằng /exec). Để trống = chạy riêng trên trình duyệt (localStorage).
 const API = 'https://script.google.com/macros/s/AKfycbziD1MRbje3_wX_PhaxRuS6T1O3WmAw9VqG4SzQUCFNJ0hPJ7HukxWKmfTjAiAbRLTY3Q/exec';
-const mark = dark => `<svg class="mark" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="${dark ? '#FFFFFF' : '#0E1726'}"/><path d="M14.5 15.5V24M20 14V24M25.5 15.5V24" stroke="${dark ? '#0E1726' : '#FFFFFF'}" stroke-width="1.6" stroke-opacity=".55"/><path d="M9 24A11 11 0 0 1 31 24" fill="none" stroke="#F2773A" stroke-width="3.4" stroke-linecap="round"/><rect x="6" y="23.5" width="28" height="3.6" rx="1.8" fill="${dark ? '#0E1726' : '#FFFFFF'}"/></svg>`;
-const LOGO = mark(0), LOGO_D = mark(1);
+const LOGO = `<svg class="mark" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><rect x=".5" y=".5" width="39" height="39" rx="9.5" fill="#FFFFFF" stroke="#D5DBE5"/><path d="M14.5 15.5V24M20 14V24M25.5 15.5V24" stroke="#0E1726" stroke-width="1.6" stroke-opacity=".55"/><path d="M9 24A11 11 0 0 1 31 24" fill="none" stroke="#F2773A" stroke-width="3.4" stroke-linecap="round"/><rect x="6" y="23.5" width="28" height="3.6" rx="1.8" fill="#0E1726"/></svg>`, LOGO_D = LOGO;
 const ic = n => `<i class="ph ph-${n}" aria-hidden="true"></i>`;
 
 /* ================= i18n ================= */
